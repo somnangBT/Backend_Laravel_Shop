@@ -457,17 +457,19 @@ class SlideHeroController extends Controller
     }
 
     /**
-     * Resolve a Pinterest pin page or pin.it short link into direct MP4/image media via Pinterest's official embed widget.
+     * Resolve a Pinterest pin page or pin.it short link into direct MP4/image media.
      */
     private function resolvePinterestPinMedia(string $url): string
     {
+        $pinId = null;
         try {
-            $pinId = null;
+            $chromeHeaders = [
+                'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                'Accept-Language' => 'en-US,en;q=0.9',
+            ];
 
             if (preg_match('#^https?://pin\.it/[A-Za-z0-9]+#i', $url)) {
-                $headResp = Http::timeout(4)->withHeaders([
-                    'User-Agent' => 'Mozilla/5.0',
-                ])->get($url);
+                $headResp = Http::connectTimeout(4)->timeout(8)->withHeaders($chromeHeaders)->get($url);
                 $effectiveUrl = (string) ($headResp->effectiveUri() ?? '');
                 if ($effectiveUrl && preg_match('#pinterest\.[a-z.]+/pin/(\d+)#i', $effectiveUrl, $m)) {
                     $pinId = $m[1];
@@ -480,28 +482,47 @@ class SlideHeroController extends Controller
                 return $url;
             }
 
+            $pinPageUrl = "https://www.pinterest.com/pin/{$pinId}/";
             $embedUrl = "https://assets.pinterest.com/ext/embed.html?id={$pinId}";
-            $resp = Http::timeout(4)->withHeaders([
-                'User-Agent' => 'Mozilla/5.0',
-            ])->get($embedUrl);
 
-            if ($resp->successful()) {
-                $html = $resp->body();
-
-                // Prefer direct MP4 video stream so Hero plays seamlessly without Save/Play chrome
-                if (preg_match('#https://[^"\'\s\\\\]+\.mp4(?:\?[^"\'\s\\\\]*)?#i', $html, $mp4Match)) {
-                    return html_entity_decode($mp4Match[0], ENT_QUOTES, 'UTF-8');
-                }
-
-                // Otherwise extract full-res pin image (excluding 75x75 avatar thumbnails)
-                if (preg_match('#https://i\.pinimg\.com/(?:originals|736x|564x)/[^"\'\s\\\\]+\.(?:jpg|jpeg|png|webp)#i', $html, $imgMatch)) {
-                    return html_entity_decode($imgMatch[0], ENT_QUOTES, 'UTF-8');
+            foreach ([$pinPageUrl, $embedUrl] as $targetUrl) {
+                try {
+                    $resp = Http::connectTimeout(4)->timeout(10)->withHeaders($chromeHeaders)->get($targetUrl);
+                    if ($resp->successful()) {
+                        $resolved = $this->extractMediaFromPinterestHtml($resp->body());
+                        if ($resolved !== null) {
+                            return $resolved;
+                        }
+                    }
+                } catch (\Throwable $inner) {
+                    continue;
                 }
             }
 
             return $embedUrl;
         } catch (\Throwable $e) {
-            return $url;
+            return $pinId ? "https://assets.pinterest.com/ext/embed.html?id={$pinId}" : $url;
         }
+    }
+
+    /**
+     * Extract direct H.264 MP4 or full-res image URL from fetched Pinterest HTML.
+     */
+    private function extractMediaFromPinterestHtml(string $html): ?string
+    {
+        // Prefer H.264 MP4 (expMp4) for widest Chrome + Safari compatibility
+        if (preg_match('#https://[^"\'\s\\\\<>]*expMp4[^"\'\s\\\\<>]*\.mp4(?:\?[^"\'\s\\\\<>]*)?#i', $html, $mp4Match)) {
+            return html_entity_decode($mp4Match[0], ENT_QUOTES, 'UTF-8');
+        }
+
+        if (preg_match('#https://[^"\'\s\\\\<>]+\.mp4(?:\?[^"\'\s\\\\<>]*)?#i', $html, $anyMp4Match)) {
+            return html_entity_decode($anyMp4Match[0], ENT_QUOTES, 'UTF-8');
+        }
+
+        if (preg_match('#https://i\.pinimg\.com/(?:originals|736x|564x)/[^"\'\s\\\\<>]+\.(?:jpg|jpeg|png|webp)#i', $html, $imgMatch)) {
+            return html_entity_decode($imgMatch[0], ENT_QUOTES, 'UTF-8');
+        }
+
+        return null;
     }
 }
