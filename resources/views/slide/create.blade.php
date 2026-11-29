@@ -79,33 +79,38 @@
                     <div class="space-y-6">
                         @foreach (['image1', 'image2', 'image3'] as $index => $imageField)
                             <div>
-                                <label for="{{ $imageField }}" class="block text-sm font-medium text-gray-400">Image {{ $index + 1 }}</label>
+                                <label for="{{ $imageField }}" class="block text-sm font-medium text-gray-400">
+                                    Media {{ $index + 1 }} <span class="text-xs text-cyan-400 font-normal">(រូបភាព / MP4 Video / YouTube / Iframe)</span>
+                                </label>
                                 <div class="flex items-center gap-4 mb-2">
                                     <label class="flex items-center">
                                         <input type="radio" name="{{ $imageField }}_type" value="file" checked class="mr-2 text-cyan-600 focus:ring-cyan-500">
-                                        File
+                                        File (Image / MP4)
                                     </label>
                                     <label class="flex items-center">
                                         <input type="radio" name="{{ $imageField }}_type" value="url" class="mr-2 text-cyan-600 focus:ring-cyan-500">
-                                        URL
+                                        Link URL / Video / Iframe
                                     </label>
                                 </div>
                                 <input 
                                     type="file" 
                                     name="{{ $imageField }}" 
                                     id="{{ $imageField }}_file" 
-                                    accept="image/*" 
+                                    accept="image/*,video/mp4,video/webm,video/quicktime" 
                                     class="mt-1 bg-gray-900/70 text-gray-100 border border-gray-700/50 rounded-lg w-full py-2.5 px-4 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-transparent transition-all duration-200 {{ old($imageField . '_type', 'file') == 'file' ? '' : 'hidden' }}"
                                 >
                                 <input 
-                                    type="url" 
+                                    type="text" 
                                     name="{{ $imageField }}_url" 
                                     id="{{ $imageField }}_url" 
                                     value="{{ old($imageField . '_url') }}" 
-                                    placeholder="Enter image URL"
+                                    placeholder="Paste Image URL, .mp4 Video URL, YouTube link, or &lt;iframe src=&quot;...&quot;&gt;"
                                     class="mt-1 bg-gray-900/70 text-gray-100 border border-gray-700/50 rounded-lg w-full py-2.5 px-4 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-transparent transition-all duration-200 {{ old($imageField . '_type', 'file') == 'url' ? '' : 'hidden' }}"
                                 >
                                 @error($imageField)
+                                    <p class="text-rose-400 text-sm mt-1">{{ $message }}</p>
+                                @enderror
+                                @error($imageField . '_url')
                                     <p class="text-rose-400 text-sm mt-1">{{ $message }}</p>
                                 @enderror
                             </div>

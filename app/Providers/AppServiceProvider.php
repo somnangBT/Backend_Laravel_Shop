@@ -62,6 +62,18 @@ class AppServiceProvider extends ServiceProvider
                         }
                     }
                 }
+
+                $slideColsCacheKey = 'schema_slide_heroes_text_media_v1';
+                if (!Cache::get($slideColsCacheKey)) {
+                    if (Schema::hasTable('slide_heroes')) {
+                        Schema::table('slide_heroes', function ($table) {
+                            $table->text('image1')->nullable()->change();
+                            $table->text('image2')->nullable()->change();
+                            $table->text('image3')->nullable()->change();
+                        });
+                        Cache::forever($slideColsCacheKey, true);
+                    }
+                }
             } catch (\Throwable $e) {
                 // Skip silently if DB is not ready yet
             }

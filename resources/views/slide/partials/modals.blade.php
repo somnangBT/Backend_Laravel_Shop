@@ -24,21 +24,21 @@
             <div class="p-6 space-y-5">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="detail-slide-gallery">
                     <div>
-                        <span class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider block mb-1.5">Image 1</span>
-                        <div class="h-36 rounded-xl bg-gray-950 border border-gray-800 overflow-hidden flex items-center justify-center">
-                            <img id="detail-slide-img1" src="/images/fallback.jpg" alt="Slide Image 1" class="w-full h-full object-cover" onerror="this.src='/images/fallback.jpg'">
+                        <span class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider block mb-1.5">Media 1</span>
+                        <div id="detail-slide-wrap1" class="h-36 rounded-xl bg-gray-950 border border-gray-800 overflow-hidden flex items-center justify-center relative">
+                            <img id="detail-slide-img1" src="/images/fallback.jpg" alt="Slide Media 1" class="w-full h-full object-cover" onerror="this.src='/images/fallback.jpg'">
                         </div>
                     </div>
                     <div>
-                        <span class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider block mb-1.5">Image 2</span>
-                        <div class="h-36 rounded-xl bg-gray-950 border border-gray-800 overflow-hidden flex items-center justify-center">
-                            <img id="detail-slide-img2" src="/images/fallback.jpg" alt="Slide Image 2" class="w-full h-full object-cover" onerror="this.src='/images/fallback.jpg'">
+                        <span class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider block mb-1.5">Media 2</span>
+                        <div id="detail-slide-wrap2" class="h-36 rounded-xl bg-gray-950 border border-gray-800 overflow-hidden flex items-center justify-center relative">
+                            <img id="detail-slide-img2" src="/images/fallback.jpg" alt="Slide Media 2" class="w-full h-full object-cover" onerror="this.src='/images/fallback.jpg'">
                         </div>
                     </div>
                     <div>
-                        <span class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider block mb-1.5">Image 3</span>
-                        <div class="h-36 rounded-xl bg-gray-950 border border-gray-800 overflow-hidden flex items-center justify-center">
-                            <img id="detail-slide-img3" src="/images/fallback.jpg" alt="Slide Image 3" class="w-full h-full object-cover" onerror="this.src='/images/fallback.jpg'">
+                        <span class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider block mb-1.5">Media 3</span>
+                        <div id="detail-slide-wrap3" class="h-36 rounded-xl bg-gray-950 border border-gray-800 overflow-hidden flex items-center justify-center relative">
+                            <img id="detail-slide-img3" src="/images/fallback.jpg" alt="Slide Media 3" class="w-full h-full object-cover" onerror="this.src='/images/fallback.jpg'">
                         </div>
                     </div>
                 </div>
@@ -117,7 +117,7 @@
                             @php $field = "image{$idx}"; @endphp
                             <div class="p-3.5 rounded-xl bg-gray-950/60 border border-gray-800 space-y-2.5">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-xs font-semibold text-gray-300 uppercase tracking-wider">Image {{ $idx }}</span>
+                                    <span class="text-xs font-semibold text-gray-300 uppercase tracking-wider">Media {{ $idx }}</span>
                                     <div class="flex items-center gap-3 text-xs text-gray-400">
                                         <label class="flex items-center gap-1 cursor-pointer">
                                             <input type="radio" name="{{ $field }}_type" value="file" onchange="toggleSlideImageInput('{{ $field }}', 'file')" class="text-cyan-500">
@@ -125,21 +125,21 @@
                                         </label>
                                         <label class="flex items-center gap-1 cursor-pointer">
                                             <input type="radio" name="{{ $field }}_type" value="url" onchange="toggleSlideImageInput('{{ $field }}', 'url')" class="text-cyan-500">
-                                            <span>URL</span>
+                                            <span>Video/URL</span>
                                         </label>
                                     </div>
                                 </div>
 
-                                <div class="h-28 rounded-lg bg-gray-900 border border-gray-800 overflow-hidden flex items-center justify-center">
+                                <div id="modal_edit_{{ $field }}_preview_wrap" class="h-28 rounded-lg bg-gray-900 border border-gray-800 overflow-hidden flex items-center justify-center relative">
                                     <img id="modal_edit_{{ $field }}_preview" src="/images/fallback.jpg" alt="Preview {{ $idx }}" class="w-full h-full object-cover" onerror="this.src='/images/fallback.jpg'">
                                 </div>
 
-                                <input type="file" name="{{ $field }}" id="modal_edit_{{ $field }}_file" accept="image/*"
+                                <input type="file" name="{{ $field }}" id="modal_edit_{{ $field }}_file" accept="image/*,video/mp4,video/webm,video/quicktime"
                                        onchange="previewSlideFile(this, 'modal_edit_{{ $field }}_preview')"
                                        class="w-full text-xs text-gray-400 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gray-800 file:text-gray-200 hover:file:bg-gray-700 cursor-pointer">
 
-                                <input type="url" name="{{ $field }}_url" id="modal_edit_{{ $field }}_url" placeholder="https://..."
-                                       oninput="if(this.value) document.getElementById('modal_edit_{{ $field }}_preview').src = this.value"
+                                <input type="text" name="{{ $field }}_url" id="modal_edit_{{ $field }}_url" placeholder="Image, .mp4 Video, YouTube, or iframe..."
+                                       oninput="updateSlidePreviewBox('modal_edit_{{ $field }}_preview_wrap', 'modal_edit_{{ $field }}_preview', this.value)"
                                        class="hidden w-full px-3 py-1.5 bg-gray-900 border border-gray-700 rounded-lg text-xs text-white focus:outline-none focus:border-cyan-500">
                             </div>
                         @endforeach
@@ -175,13 +175,57 @@ function toggleSlideImageInput(field, mode) {
     }
 }
 
+function isSlideVideoMedia(url) {
+    if (!url) return false;
+    return /\.(mp4|webm|mov|m4v|ogv)(\?.*)?$/i.test(url)
+        || url.includes('/video/upload/')
+        || /(youtube\.com|youtu\.be|vimeo\.com|tiktok\.com|drive\.google\.com|facebook\.com\/.*videos|\/embed|<iframe)/i.test(url);
+}
+
+function updateSlidePreviewBox(wrapId, imgId, val) {
+    const wrap = document.getElementById(wrapId);
+    const imgEl = document.getElementById(imgId);
+    if (!wrap || !imgEl) return;
+    const oldBadge = wrap.querySelector('.video-preview-badge');
+    if (oldBadge) oldBadge.remove();
+
+    if (isSlideVideoMedia(val)) {
+        imgEl.classList.add('hidden');
+        const badge = document.createElement('div');
+        badge.className = 'video-preview-badge flex flex-col items-center justify-center text-cyan-300 text-xs px-2 text-center';
+        badge.innerHTML = '<span class="text-2xl mb-1">🎬</span><span class="font-semibold">Video / Embed Link</span>';
+        wrap.appendChild(badge);
+    } else {
+        imgEl.classList.remove('hidden');
+        if (val) imgEl.src = val;
+    }
+}
+
 function previewSlideFile(input, previewId) {
     if (input.files && input.files[0]) {
+        const file = input.files[0];
+        const imgEl = document.getElementById(previewId);
+        const wrap = imgEl ? imgEl.parentElement : null;
+        if (wrap) {
+            const oldBadge = wrap.querySelector('.video-preview-badge');
+            if (oldBadge) oldBadge.remove();
+        }
+        if (file.type && file.type.startsWith('video/')) {
+            if (imgEl) imgEl.classList.add('hidden');
+            if (wrap) {
+                const badge = document.createElement('div');
+                badge.className = 'video-preview-badge flex flex-col items-center justify-center text-cyan-300 text-xs px-2 text-center';
+                badge.innerHTML = '<span class="text-2xl mb-1">🎬</span><span class="font-semibold">Video File Selected</span>';
+                wrap.appendChild(badge);
+            }
+            return;
+        }
+        if (imgEl) imgEl.classList.remove('hidden');
         const reader = new FileReader();
         reader.onload = function(e) {
-            document.getElementById(previewId).src = e.target.result;
+            if (imgEl) imgEl.src = e.target.result;
         };
-        reader.readAsDataURL(input.files[0]);
+        reader.readAsDataURL(file);
     }
 }
 
@@ -190,9 +234,12 @@ function openSlideDetailModal(data) {
     document.getElementById('detail-slide-title').textContent = data.main_title || 'Slide Details';
     document.getElementById('detail-slide-id').textContent = data.id || 'N/A';
     document.getElementById('detail-slide-description').textContent = data.description || 'No description provided.';
-    document.getElementById('detail-slide-img1').src = data.image1_url || '/images/fallback.jpg';
-    document.getElementById('detail-slide-img2').src = data.image2_url || '/images/fallback.jpg';
-    document.getElementById('detail-slide-img3').src = data.image3_url || '/images/fallback.jpg';
+    [1, 2, 3].forEach((idx) => {
+        const mediaUrl = data[`image${idx}_url`] || '/images/fallback.jpg';
+        const imgEl = document.getElementById(`detail-slide-img${idx}`);
+        if (imgEl) imgEl.src = mediaUrl;
+        updateSlidePreviewBox(`detail-slide-wrap${idx}`, `detail-slide-img${idx}`, mediaUrl);
+    });
     document.getElementById('detail-slide-created-at').textContent = data.created_at || 'N/A';
     document.getElementById('detail-slide-updated-at').textContent = data.updated_at || 'N/A';
 
@@ -227,7 +274,9 @@ function openSlideEditModal(data) {
         if (fileEl) fileEl.value = '';
         if (urlEl) urlEl.value = isUrl ? (data[field] || '') : '';
 
-        document.getElementById(`modal_edit_${field}_preview`).src = data[`${field}_url`] || '/images/fallback.jpg';
+        const previewUrl = data[`${field}_url`] || '/images/fallback.jpg';
+        document.getElementById(`modal_edit_${field}_preview`).src = previewUrl;
+        updateSlidePreviewBox(`modal_edit_${field}_preview_wrap`, `modal_edit_${field}_preview`, previewUrl);
         toggleSlideImageInput(field, mode);
     });
 

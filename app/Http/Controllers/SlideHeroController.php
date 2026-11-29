@@ -35,31 +35,15 @@ class SlideHeroController extends Controller
      */
     public function store(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'main_title' => 'required|string|max:255',
-            'description' => 'required|string',
-            'image1' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'image1_url' => 'nullable|url',
-            'image2' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'image2_url' => 'nullable|url',
-            'image3' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'image3_url' => 'nullable|url',
-        ]);
+        $this->normalizeSlideUrlInputs($request);
+
+        $validator = Validator::make($request->all(), $this->slideValidationRules());
 
         if ($validator->fails()) {
             return redirect()->back()->withErrors($validator)->withInput();
         }
 
-        $data = $validator->validated();
-        foreach (['image1', 'image2', 'image3'] as $imageField) {
-            if ($request->hasFile($imageField) && $request->input("{$imageField}_type") == 'file') {
-                $data[$imageField] = $request->file($imageField)->store('slides', 'public');
-            } else if ($request->input("{$imageField}_url") && $request->input("{$imageField}_type") == 'url') {
-                $data[$imageField] = $request->input("{$imageField}_url");
-            } else {
-                $data[$imageField] = null;
-            }
-        }
+        $data = $this->resolveSlideMedia($request, $validator->validated());
 
         SlideHero::create($data);
 
@@ -90,38 +74,15 @@ class SlideHeroController extends Controller
     public function update(Request $request, $id)
     {
         $slide = SlideHero::findOrFail($id);
+        $this->normalizeSlideUrlInputs($request);
 
-        $validator = Validator::make($request->all(), [
-            'main_title' => 'required|string|max:255',
-            'description' => 'required|string',
-            'image1' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'image1_url' => 'nullable|url',
-            'image2' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'image2_url' => 'nullable|url',
-            'image3' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'image3_url' => 'nullable|url',
-        ]);
+        $validator = Validator::make($request->all(), $this->slideValidationRules());
 
         if ($validator->fails()) {
             return redirect()->back()->withErrors($validator)->withInput();
         }
 
-        $data = $validator->validated();
-        foreach (['image1', 'image2', 'image3'] as $imageField) {
-            if ($request->hasFile($imageField) && $request->input("{$imageField}_type") == 'file') {
-                if ($slide->$imageField && !filter_var($slide->$imageField, FILTER_VALIDATE_URL)) {
-                    Storage::disk('public')->delete($slide->$imageField);
-                }
-                $data[$imageField] = $request->file($imageField)->store('slides', 'public');
-            } elseif ($request->input("{$imageField}_url") && $request->input("{$imageField}_type") == 'url') {
-                if ($slide->$imageField && !filter_var($slide->$imageField, FILTER_VALIDATE_URL)) {
-                    Storage::disk('public')->delete($slide->$imageField);
-                }
-                $data[$imageField] = $request->input("{$imageField}_url");
-            } else {
-                $data[$imageField] = $slide->$imageField; // Retain existing
-            }
-        }
+        $data = $this->resolveSlideMedia($request, $validator->validated(), $slide);
 
         $slide->update($data);
 
@@ -189,17 +150,11 @@ class SlideHeroController extends Controller
      */
     public function storeApi(Request $request)
     {
-        $validator = Validator::make($request->all(), [
-            'main_title' => 'required|string|max:255',
-            'description' => 'required|string',
-            'image1' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
-            'image1_url' => 'nullable|url',
-            'image2' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
-            'image2_url' => 'nullable|url',
-            'image3' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
-            'image3_url' => 'nullable|url',
+        $this->normalizeSlideUrlInputs($request);
+
+        $validator = Validator::make($request->all(), array_merge($this->slideValidationRules(), [
             'is_active' => 'nullable|boolean',
-        ]);
+        ]));
 
         if ($validator->fails()) {
             return response()->json([
@@ -210,17 +165,7 @@ class SlideHeroController extends Controller
         }
 
         try {
-            $data = $validator->validated();
-            
-            foreach (['image1', 'image2', 'image3'] as $imageField) {
-                if ($request->hasFile($imageField) && $request->input("{$imageField}_type") == 'file') {
-                    $data[$imageField] = $request->file($imageField)->store('slides', 'public');
-                } elseif ($request->input("{$imageField}_url") && $request->input("{$imageField}_type") == 'url') {
-                    $data[$imageField] = $request->input("{$imageField}_url");
-                } else {
-                    $data[$imageField] = null;
-                }
-            }
+            $data = $this->resolveSlideMedia($request, $validator->validated());
 
             $slide = SlideHero::create($data);
 
@@ -267,18 +212,11 @@ class SlideHeroController extends Controller
     {
         try {
             $slide = SlideHero::findOrFail($id);
+            $this->normalizeSlideUrlInputs($request);
 
-            $validator = Validator::make($request->all(), [
-                'main_title' => 'required|string|max:255',
-                'description' => 'required|string',
-                'image1' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
-                'image1_url' => 'nullable|url',
-                'image2' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
-                'image2_url' => 'nullable|url',
-                'image3' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
-                'image3_url' => 'nullable|url',
+            $validator = Validator::make($request->all(), array_merge($this->slideValidationRules(), [
                 'is_active' => 'nullable|boolean',
-            ]);
+            ]));
 
             if ($validator->fails()) {
                 return response()->json([
@@ -288,26 +226,7 @@ class SlideHeroController extends Controller
                 ], 422);
             }
 
-            $data = $validator->validated();
-
-            foreach (['image1', 'image2', 'image3'] as $imageField) {
-                if ($request->hasFile($imageField) && $request->input("{$imageField}_type") == 'file') {
-                    // Delete old file if it exists and is not a URL
-                    if ($slide->$imageField && !filter_var($slide->$imageField, FILTER_VALIDATE_URL)) {
-                        Storage::disk('public')->delete($slide->$imageField);
-                    }
-                    $data[$imageField] = $request->file($imageField)->store('slides', 'public');
-                } elseif ($request->input("{$imageField}_url") && $request->input("{$imageField}_type") == 'url') {
-                    // Delete old file if it exists and is not a URL
-                    if ($slide->$imageField && !filter_var($slide->$imageField, FILTER_VALIDATE_URL)) {
-                        Storage::disk('public')->delete($slide->$imageField);
-                    }
-                    $data[$imageField] = $request->input("{$imageField}_url");
-                } else {
-                    // Keep existing value if no new input provided
-                    $data[$imageField] = $slide->$imageField;
-                }
-            }
+            $data = $this->resolveSlideMedia($request, $validator->validated(), $slide);
 
             $slide->update($data);
 
@@ -463,5 +382,75 @@ class SlideHeroController extends Controller
                 'error' => $e->getMessage()
             ], 500);
         }
+    }
+
+    /**
+     * Shared validation rules supporting both images and MP4/WebM/YouTube/iframe video links.
+     */
+    private function slideValidationRules(): array
+    {
+        return [
+            'main_title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'image1' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp,mp4,webm,mov|max:20480',
+            'image1_url' => 'nullable|url|max:1500',
+            'image2' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp,mp4,webm,mov|max:20480',
+            'image2_url' => 'nullable|url|max:1500',
+            'image3' => 'nullable|file|mimes:jpeg,png,jpg,gif,webp,mp4,webm,mov|max:20480',
+            'image3_url' => 'nullable|url|max:1500',
+        ];
+    }
+
+    /**
+     * Extract clean http(s) src URL if an admin pastes a full <iframe> snippet.
+     */
+    private function normalizeSlideUrlInputs(Request $request): void
+    {
+        $updates = [];
+        foreach (['image1_url', 'image2_url', 'image3_url'] as $urlField) {
+            if (!$request->filled($urlField)) {
+                continue;
+            }
+            $raw = trim((string) $request->input($urlField));
+            if (stripos($raw, '<iframe') !== false && preg_match('/src\s*=\s*["\']([^"\']+)["\']/i', $raw, $matches)) {
+                $raw = html_entity_decode(trim($matches[1]), ENT_QUOTES, 'UTF-8');
+            }
+            if (str_starts_with($raw, '//')) {
+                $raw = 'https:' . $raw;
+            }
+            $updates[$urlField] = $raw;
+        }
+        if (!empty($updates)) {
+            $request->merge($updates);
+        }
+    }
+
+    /**
+     * Resolve uploaded image/video files and URL links cleanly for create and update.
+     */
+    private function resolveSlideMedia(Request $request, array $data, ?SlideHero $existing = null): array
+    {
+        foreach (['image1', 'image2', 'image3'] as $imageField) {
+            $type = $request->input("{$imageField}_type");
+            $urlVal = trim((string) $request->input("{$imageField}_url", ''));
+
+            if ($request->hasFile($imageField) && $type === 'file') {
+                if ($existing && $existing->$imageField && !filter_var($existing->$imageField, FILTER_VALIDATE_URL)) {
+                    Storage::disk('public')->delete($existing->$imageField);
+                }
+                $data[$imageField] = $request->file($imageField)->store('slides', 'public');
+            } elseif ($urlVal !== '' && $type === 'url') {
+                if ($existing && $existing->$imageField && !filter_var($existing->$imageField, FILTER_VALIDATE_URL)) {
+                    Storage::disk('public')->delete($existing->$imageField);
+                }
+                $data[$imageField] = $urlVal;
+            } else {
+                $data[$imageField] = $existing ? $existing->$imageField : null;
+            }
+
+            unset($data["{$imageField}_url"]);
+        }
+
+        return $data;
     }
 }

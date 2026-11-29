@@ -87,43 +87,63 @@
                     <div class="space-y-6">
                         @foreach (['image1', 'image2', 'image3'] as $index => $imageField)
                             <div>
-                                <label for="{{ $imageField }}" class="block text-sm font-medium text-gray-400">Image {{ $index + 1 }}</label>
+                                <label for="{{ $imageField }}" class="block text-sm font-medium text-gray-400">
+                                    Media {{ $index + 1 }} <span class="text-xs text-cyan-400 font-normal">(រូបភាព / MP4 Video / YouTube / Iframe)</span>
+                                </label>
                                 <div class="flex items-center gap-4 mb-2">
                                     <label class="flex items-center">
                                         <input type="radio" name="{{ $imageField }}_type" value="file" {{ filter_var($slide->$imageField, FILTER_VALIDATE_URL) ? '' : 'checked' }} class="mr-2 text-cyan-600 focus:ring-cyan-500">
-                                        File
+                                        File (Image / MP4)
                                     </label>
                                     <label class="flex items-center">
                                         <input type="radio" name="{{ $imageField }}_type" value="url" {{ filter_var($slide->$imageField, FILTER_VALIDATE_URL) ? 'checked' : '' }} class="mr-2 text-cyan-600 focus:ring-cyan-500">
-                                        URL
+                                        Link URL / Video / Iframe
                                     </label>
                                 </div>
                                 <input 
                                     type="file" 
                                     name="{{ $imageField }}" 
                                     id="{{ $imageField }}_file" 
-                                    accept="image/*" 
+                                    accept="image/*,video/mp4,video/webm,video/quicktime" 
                                     class="mt-1 bg-gray-900/70 text-gray-100 border border-gray-700/50 rounded-lg w-full py-2.5 px-4 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-transparent transition-all duration-200 {{ filter_var($slide->$imageField, FILTER_VALIDATE_URL) ? 'hidden' : '' }}"
                                 >
                                 <input 
-                                    type="url" 
+                                    type="text" 
                                     name="{{ $imageField }}_url" 
                                     id="{{ $imageField }}_url" 
                                     value="{{ old($imageField . '_url', filter_var($slide->$imageField, FILTER_VALIDATE_URL) ? $slide->$imageField : '') }}" 
-                                    placeholder="Enter image URL"
+                                    placeholder="Paste Image URL, .mp4 Video URL, YouTube link, or &lt;iframe src=&quot;...&quot;&gt;"
                                     class="mt-1 bg-gray-900/70 text-gray-100 border border-gray-700/50 rounded-lg w-full py-2.5 px-4 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-transparent transition-all duration-200 {{ filter_var($slide->$imageField, FILTER_VALIDATE_URL) ? '' : 'hidden' }}"
                                 >
                                 @error($imageField)
                                     <p class="text-rose-400 text-sm mt-1">{{ $message }}</p>
                                 @enderror
+                                @error($imageField . '_url')
+                                    <p class="text-rose-400 text-sm mt-1">{{ $message }}</p>
+                                @enderror
                                 @if ($slide->$imageField)
-                                    <img 
-                                        src="{{ filter_var($slide->$imageField, FILTER_VALIDATE_URL) ? $slide->$imageField : Storage::url($slide->$imageField) }}" 
-                                        alt="Image {{ $index + 1 }} Preview" 
-                                        class="mt-2 h-24 w-full object-cover rounded-lg border border-gray-700/50 shadow-md" 
-                                        loading="lazy" 
-                                        onerror="this.src='/images/fallback.jpg'"
-                                    >
+                                    @php
+                                        $rawMedia = $slide->$imageField;
+                                        $resolvedMedia = filter_var($rawMedia, FILTER_VALIDATE_URL) ? $rawMedia : Storage::url($rawMedia);
+                                        $isDirectVideo = preg_match('/\.(mp4|webm|mov|m4v|ogv)(\?.*)?$/i', $resolvedMedia) || str_contains($resolvedMedia, '/video/upload/');
+                                        $isEmbedLink = preg_match('/(youtube\.com|youtu\.be|vimeo\.com|tiktok\.com|drive\.google\.com|facebook\.com\/.*videos|\/embed)/i', $resolvedMedia);
+                                    @endphp
+                                    @if ($isDirectVideo)
+                                        <video src="{{ $resolvedMedia }}" controls muted playsinline class="mt-2 h-28 w-full object-cover rounded-lg border border-gray-700/50 shadow-md bg-black"></video>
+                                    @elseif ($isEmbedLink)
+                                        <div class="mt-2 px-3 py-2.5 rounded-lg border border-cyan-500/40 bg-cyan-950/30 text-xs text-cyan-200 flex items-center gap-2">
+                                            <span>🎬 Video Embed Link:</span>
+                                            <a href="{{ $resolvedMedia }}" target="_blank" rel="noopener noreferrer" class="underline truncate">{{ $resolvedMedia }}</a>
+                                        </div>
+                                    @else
+                                        <img 
+                                            src="{{ $resolvedMedia }}" 
+                                            alt="Image {{ $index + 1 }} Preview" 
+                                            class="mt-2 h-24 w-full object-cover rounded-lg border border-gray-700/50 shadow-md" 
+                                            loading="lazy" 
+                                            onerror="this.src='/images/fallback.jpg'"
+                                        >
+                                    @endif
                                 @endif
                             </div>
                         @endforeach
