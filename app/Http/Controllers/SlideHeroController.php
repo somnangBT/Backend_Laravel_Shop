@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\SlideHero;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
@@ -418,6 +419,7 @@ class SlideHeroController extends Controller
             if (str_starts_with($raw, '//')) {
                 $raw = 'https:' . $raw;
             }
+            $raw = $this->resolvePinterestPinMedia($raw);
             $updates[$urlField] = $raw;
         }
         if (!empty($updates)) {
@@ -452,5 +454,54 @@ class SlideHeroController extends Controller
         }
 
         return $data;
+    }
+
+    /**
+     * Resolve a Pinterest pin page or pin.it short link into direct MP4/image media via Pinterest's official embed widget.
+     */
+    private function resolvePinterestPinMedia(string $url): string
+    {
+        try {
+            $pinId = null;
+
+            if (preg_match('#^https?://pin\.it/[A-Za-z0-9]+#i', $url)) {
+                $headResp = Http::timeout(4)->withHeaders([
+                    'User-Agent' => 'Mozilla/5.0',
+                ])->get($url);
+                $effectiveUrl = (string) ($headResp->effectiveUri() ?? '');
+                if ($effectiveUrl && preg_match('#pinterest\.[a-z.]+/pin/(\d+)#i', $effectiveUrl, $m)) {
+                    $pinId = $m[1];
+                }
+            } elseif (preg_match('#(?:pinterest\.[a-z.]+/pin/|assets\.pinterest\.com/ext/embed\.html\?[^\#]*id=)(\d+)#i', $url, $m)) {
+                $pinId = $m[1];
+            }
+
+            if (!$pinId) {
+                return $url;
+            }
+
+            $embedUrl = "https://assets.pinterest.com/ext/embed.html?id={$pinId}";
+            $resp = Http::timeout(4)->withHeaders([
+                'User-Agent' => 'Mozilla/5.0',
+            ])->get($embedUrl);
+
+            if ($resp->successful()) {
+                $html = $resp->body();
+
+                // Prefer direct MP4 video stream so Hero plays seamlessly without Save/Play chrome
+                if (preg_match('#https://[^"\'\s\\\\]+\.mp4(?:\?[^"\'\s\\\\]*)?#i', $html, $mp4Match)) {
+                    return html_entity_decode($mp4Match[0], ENT_QUOTES, 'UTF-8');
+                }
+
+                // Otherwise extract full-res pin image (excluding 75x75 avatar thumbnails)
+                if (preg_match('#https://i\.pinimg\.com/(?:originals|736x|564x)/[^"\'\s\\\\]+\.(?:jpg|jpeg|png|webp)#i', $html, $imgMatch)) {
+                    return html_entity_decode($imgMatch[0], ENT_QUOTES, 'UTF-8');
+                }
+            }
+
+            return $embedUrl;
+        } catch (\Throwable $e) {
+            return $url;
+        }
     }
 }

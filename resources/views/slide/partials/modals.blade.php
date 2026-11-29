@@ -179,7 +179,7 @@ function isSlideVideoMedia(url) {
     if (!url) return false;
     return /\.(mp4|webm|mov|m4v|ogv)(\?.*)?$/i.test(url)
         || url.includes('/video/upload/')
-        || /(youtube\.com|youtu\.be|vimeo\.com|tiktok\.com|drive\.google\.com|facebook\.com\/.*videos|\/embed|<iframe)/i.test(url);
+        || /(youtube\.com|youtu\.be|vimeo\.com|tiktok\.com|drive\.google\.com|facebook\.com\/.*videos|pinterest\.com\/pin\/|assets\.pinterest\.com\/ext\/embed|pin\.it\/|\/embed|<iframe)/i.test(url);
 }
 
 function updateSlidePreviewBox(wrapId, imgId, val) {

@@ -71,7 +71,7 @@
                                                     $resolvedSlideThumb = filter_var($slide->$imageField, FILTER_VALIDATE_URL) ? $slide->$imageField : Storage::url($slide->$imageField);
                                                     $isThumbVideo = preg_match('/\.(mp4|webm|mov|m4v|ogv)(\?.*)?$/i', $resolvedSlideThumb)
                                                         || str_contains($resolvedSlideThumb, '/video/upload/')
-                                                        || preg_match('/(youtube\.com|youtu\.be|vimeo\.com|tiktok\.com|drive\.google\.com|facebook\.com\/.*videos|\/embed)/i', $resolvedSlideThumb);
+                                                        || preg_match('/(youtube\.com|youtu\.be|vimeo\.com|tiktok\.com|drive\.google\.com|facebook\.com\/.*videos|pinterest\.[a-z.]+\/pin\/|assets\.pinterest\.com\/ext\/embed|\/embed)/i', $resolvedSlideThumb);
                                                 @endphp
                                                 @if ($isThumbVideo)
                                                     <div class="h-14 w-14 rounded-lg border border-cyan-500/40 bg-cyan-950/60 flex flex-col items-center justify-center text-cyan-300 shadow-md" title="{{ $resolvedSlideThumb }}">

@@ -126,7 +126,7 @@
                                         $rawMedia = $slide->$imageField;
                                         $resolvedMedia = filter_var($rawMedia, FILTER_VALIDATE_URL) ? $rawMedia : Storage::url($rawMedia);
                                         $isDirectVideo = preg_match('/\.(mp4|webm|mov|m4v|ogv)(\?.*)?$/i', $resolvedMedia) || str_contains($resolvedMedia, '/video/upload/');
-                                        $isEmbedLink = preg_match('/(youtube\.com|youtu\.be|vimeo\.com|tiktok\.com|drive\.google\.com|facebook\.com\/.*videos|\/embed)/i', $resolvedMedia);
+                                        $isEmbedLink = preg_match('/(youtube\.com|youtu\.be|vimeo\.com|tiktok\.com|drive\.google\.com|facebook\.com\/.*videos|pinterest\.[a-z.]+\/pin\/|assets\.pinterest\.com\/ext\/embed|\/embed)/i', $resolvedMedia);
                                     @endphp
                                     @if ($isDirectVideo)
                                         <video src="{{ $resolvedMedia }}" controls muted playsinline class="mt-2 h-28 w-full object-cover rounded-lg border border-gray-700/50 shadow-md bg-black"></video>
