@@ -38,11 +38,11 @@
                                     'created_at' => $category->created_at ? $category->created_at->format('M d, Y h:i A') : 'N/A',
                                     'updated_at' => $category->updated_at ? $category->updated_at->format('M d, Y h:i A') : 'N/A',
                                 ];
-                                $catJson = htmlspecialchars(json_encode($catData), ENT_QUOTES, 'UTF-8');
+                                $catJson = json_encode($catData);
                             @endphp
                             <div class="flex item-center justify-center space-x-3">
-                                <button type="button" onclick="openCategoryDetailModal({{ $catJson }})" class="text-blue-500 hover:text-blue-700 font-medium">View</button>
-                                <button type="button" onclick="openCategoryEditModal({{ $catJson }})" class="text-cyan-500 hover:text-cyan-700 font-medium">Edit</button>
+                                <button type="button" data-payload="{{ $catJson }}" onclick="openCategoryDetailModal(JSON.parse(this.dataset.payload))" class="text-blue-500 hover:text-blue-700 font-medium">View</button>
+                                <button type="button" data-payload="{{ $catJson }}" onclick="openCategoryEditModal(JSON.parse(this.dataset.payload))" class="text-cyan-500 hover:text-cyan-700 font-medium">Edit</button>
                                 <form action="{{ route('categories.destroy', $category->cat_id) }}" method="POST" data-confirm="តើអ្នកពិតជាចង់លុបប្រភេទទំនិញ «{{ $category->cat_name }}» មែនទេ?" data-confirm-title="បញ្ជាក់ការលុបប្រភេទទំនិញ" class="inline">
                                     @csrf
                                     @method('DELETE')

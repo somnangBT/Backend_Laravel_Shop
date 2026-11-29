@@ -73,7 +73,7 @@
                                         ];
                                     })->values()->all(),
                                 ];
-                                $cartJson = htmlspecialchars(json_encode($cartData), ENT_QUOTES, 'UTF-8');
+                                $cartJson = json_encode($cartData);
                             @endphp
                             <tr class="hover:bg-slate-50/70 transition-colors">
                                 <td class="px-6 py-4 whitespace-nowrap font-mono text-sm font-semibold text-slate-800">#{{ $purchase->id }}</td>
@@ -85,10 +85,10 @@
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="flex gap-2">
-                                        <button type="button" onclick="openCartDetailModal({{ $cartJson }})" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-1.5 px-3 rounded-lg text-xs transition duration-200">
+                                        <button type="button" data-payload="{{ $cartJson }}" onclick="openCartDetailModal(JSON.parse(this.dataset.payload))" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-1.5 px-3 rounded-lg text-xs transition duration-200">
                                             View
                                         </button>
-                                        <button type="button" onclick="openCartEditModal({{ $cartJson }})" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-1.5 px-3 rounded-lg text-xs transition duration-200">
+                                        <button type="button" data-payload="{{ $cartJson }}" onclick="openCartEditModal(JSON.parse(this.dataset.payload))" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-1.5 px-3 rounded-lg text-xs transition duration-200">
                                             Edit
                                         </button>
                                         <form action="{{ route('cart.destroy', $purchase->id) }}" method="POST" onsubmit="event.preventDefault(); openCartConfirmDelete(this, '#{{ $purchase->id }}');">

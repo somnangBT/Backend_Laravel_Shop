@@ -54,13 +54,13 @@
                                     'created_at' => $employee->created_at ? $employee->created_at->format('M d, Y') : 'N/A',
                                     'updated_at' => $employee->updated_at ? $employee->updated_at->format('M d, Y') : 'N/A',
                                 ];
-                                $empJson = htmlspecialchars(json_encode($empData), ENT_QUOTES, 'UTF-8');
+                                $empJson = json_encode($empData);
                             @endphp
                             <div class="flex justify-center gap-2">
-                                <button type="button" onclick="openEmployeeDetailModal({{ $empJson }})" class="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-1 px-3 rounded transition duration-200">
+                                <button type="button" data-payload="{{ $empJson }}" onclick="openEmployeeDetailModal(JSON.parse(this.dataset.payload))" class="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-1 px-3 rounded transition duration-200">
                                     View
                                 </button>
-                                <button type="button" onclick="openEmployeeEditModal({{ $empJson }})" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-1 px-3 rounded transition duration-200">
+                                <button type="button" data-payload="{{ $empJson }}" onclick="openEmployeeEditModal(JSON.parse(this.dataset.payload))" class="bg-blue-500 hover:bg-blue-600 text-white font-semibold py-1 px-3 rounded transition duration-200">
                                     Edit
                                 </button>
                                 <form action="{{ route('employees.destroy', $employee->id) }}" method="POST" data-confirm="តើអ្នកពិតជាចង់លុបបុគ្គលិក «{{ $employee->name }}» មែនទេ?" data-confirm-title="បញ្ជាក់ការលុបបុគ្គលិក">

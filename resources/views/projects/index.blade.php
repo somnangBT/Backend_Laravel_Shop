@@ -52,13 +52,13 @@
                                         'end_date' => $project->end_date,
                                         'update_url' => route('projects.update', $project->id),
                                     ];
-                                    $projectJson = htmlspecialchars(json_encode($projectData), ENT_QUOTES, 'UTF-8');
+                                    $projectJson = json_encode($projectData);
                                 @endphp
                                 <div class="flex items-center gap-2">
-                                    <button type="button" onclick="openProjectDetailModal({{ $projectJson }})" class="text-gray-300 hover:text-white font-medium mr-2">
+                                    <button type="button" data-payload="{{ $projectJson }}" onclick="openProjectDetailModal(JSON.parse(this.dataset.payload))" class="text-gray-300 hover:text-white font-medium mr-2">
                                         View
                                     </button>
-                                    <button type="button" onclick="openProjectEditModal({{ $projectJson }})" class="text-blue-400 hover:text-blue-300 font-medium mr-2">
+                                    <button type="button" data-payload="{{ $projectJson }}" onclick="openProjectEditModal(JSON.parse(this.dataset.payload))" class="text-blue-400 hover:text-blue-300 font-medium mr-2">
                                         Edit
                                     </button>
                                     <form action="{{ route('projects.destroy', $project->id) }}" method="POST" style="display:inline;" data-confirm="តើអ្នកពិតជាចង់លុបគម្រោង «{{ $project->name }}» មែនទេ?" data-confirm-title="បញ្ជាក់ការលុបគម្រោង">

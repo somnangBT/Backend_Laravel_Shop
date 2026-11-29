@@ -44,7 +44,7 @@
                                     'created_at' => $client->created_at ? $client->created_at->format('M d, Y') : 'N/A',
                                     'updated_at' => $client->updated_at ? $client->updated_at->format('M d, Y') : 'N/A',
                                 ];
-                                $clientJson = htmlspecialchars(json_encode($clientData), ENT_QUOTES, 'UTF-8');
+                                $clientJson = json_encode($clientData);
                             @endphp
                             <tr class="hover:bg-gray-700/30 transition-colors duration-150">
                                 <td class="py-3 px-4">
@@ -64,10 +64,10 @@
                                 <td class="py-3 px-4 text-gray-300">{{ $client->address }}</td>
                                 <td class="py-3 px-4">
                                     <div class="flex items-center gap-2">
-                                        <button type="button" onclick="openClientDetailModal({{ $clientJson }})" class="p-2 bg-gray-700/60 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg transition-all" title="View Details">
+                                        <button type="button" data-payload="{{ $clientJson }}" onclick="openClientDetailModal(JSON.parse(this.dataset.payload))" class="p-2 bg-gray-700/60 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg transition-all" title="View Details">
                                             <i class="fas fa-eye text-xs"></i>
                                         </button>
-                                        <button type="button" onclick="openClientEditModal({{ $clientJson }})" class="p-2 bg-cyan-600/20 hover:bg-cyan-600/40 text-cyan-400 hover:text-cyan-300 rounded-lg transition-all" title="Edit Client">
+                                        <button type="button" data-payload="{{ $clientJson }}" onclick="openClientEditModal(JSON.parse(this.dataset.payload))" class="p-2 bg-cyan-600/20 hover:bg-cyan-600/40 text-cyan-400 hover:text-cyan-300 rounded-lg transition-all" title="Edit Client">
                                             <i class="fas fa-edit text-xs"></i>
                                         </button>
                                         <form action="{{ route('clients.destroy', $client->id) }}" method="POST" data-confirm="តើអ្នកពិតជាចង់លុបអតិថិជន «{{ $client->name }}» មែនទេ?" data-confirm-title="បញ្ជាក់ការលុបអតិថិជន" class="inline">

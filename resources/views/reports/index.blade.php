@@ -41,13 +41,13 @@
                                         'created_at' => $report->created_at ? $report->created_at->format('M d, Y') : 'N/A',
                                         'update_url' => route('reports.update', $report->id),
                                     ];
-                                    $reportJson = htmlspecialchars(json_encode($reportData), ENT_QUOTES, 'UTF-8');
+                                    $reportJson = json_encode($reportData);
                                 @endphp
-                                <button type="button" onclick="openReportDetailModal({{ $reportJson }})" class="text-gray-300 hover:text-white mr-2">
+                                <button type="button" data-payload="{{ $reportJson }}" onclick="openReportDetailModal(JSON.parse(this.dataset.payload))" class="text-gray-300 hover:text-white mr-2">
                                     View
                                 </button>
                                 
-                                <button type="button" onclick="openReportEditModal({{ $reportJson }})" class="text-blue-400 hover:text-blue-300 mr-2">
+                                <button type="button" data-payload="{{ $reportJson }}" onclick="openReportEditModal(JSON.parse(this.dataset.payload))" class="text-blue-400 hover:text-blue-300 mr-2">
                                     Edit
                                 </button>
                             
