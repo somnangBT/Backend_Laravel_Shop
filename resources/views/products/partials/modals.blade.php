@@ -92,6 +92,231 @@
     </div>
 </div>
 
+<!-- Product Create Modal -->
+<div id="productCreateModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="create-modal-title" role="dialog" aria-modal="true">
+    <!-- Backdrop blur overlay -->
+    <div class="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity" onclick="closeProductCreateModal()"></div>
+
+    <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
+        <div class="relative transform overflow-hidden rounded-2xl bg-gray-900 border border-gray-700/80 text-left shadow-2xl transition-all sm:my-8 w-full max-w-3xl">
+
+            @php
+                $isCreateOld = old('form_mode') === 'create';
+                $createOldImageUrl = $isCreateOld ? old('image_url', '') : '';
+            @endphp
+
+            <form id="productCreateForm" method="POST" action="{{ route('products.store') }}" enctype="multipart/form-data">
+                @csrf
+                <input type="hidden" name="form_mode" value="create">
+
+                <!-- Modal Header -->
+                <div class="bg-gray-850 px-6 py-4 border-b border-gray-800 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-600 flex items-center justify-center text-white shadow-sm">
+                            <i class="fas fa-plus text-sm"></i>
+                        </div>
+                        <div>
+                            <h3 id="create-modal-title" class="text-lg font-bold text-white">Add New Product</h3>
+                            <p class="text-xs text-gray-400">បញ្ចូលទំនិញថ្មីចូលក្នុងស្តុក (មិនបាច់ចេញទៅទំព័រផ្សេង)</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closeProductCreateModal()" class="text-gray-400 hover:text-white p-1.5 rounded-lg hover:bg-gray-800 transition-colors" aria-label="Close">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="p-6 max-h-[75vh] overflow-y-auto space-y-5">
+                    @if ($errors->any() && $isCreateOld)
+                        <div class="bg-rose-950/70 border border-rose-500/40 text-rose-200 px-4 py-3 rounded-xl text-xs space-y-1">
+                            <p class="font-semibold text-rose-300">សូមពិនិត្យទិន្នន័យខាងក្រោម៖</p>
+                            <ul class="list-disc pl-5 space-y-0.5">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- Product Code -->
+                        <div>
+                            <label for="modal_create_pro_code" class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Product Code <span class="text-rose-400">*</span></label>
+                            <input
+                                type="text"
+                                id="modal_create_pro_code"
+                                name="pro_code"
+                                value="{{ $isCreateOld ? old('pro_code') : '' }}"
+                                required
+                                class="w-full px-3.5 py-2.5 bg-gray-950 border border-gray-700/80 rounded-xl text-white text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all font-mono"
+                                placeholder="e.g. PRO-001"
+                            >
+                        </div>
+
+                        <!-- Product Name -->
+                        <div>
+                            <label for="modal_create_pro_name" class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Product Name <span class="text-rose-400">*</span></label>
+                            <input
+                                type="text"
+                                id="modal_create_pro_name"
+                                name="pro_name"
+                                value="{{ $isCreateOld ? old('pro_name') : '' }}"
+                                required
+                                class="w-full px-3.5 py-2.5 bg-gray-950 border border-gray-700/80 rounded-xl text-white text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all"
+                                placeholder="Enter product name"
+                            >
+                        </div>
+
+                        <!-- Category -->
+                        <div>
+                            <label for="modal_create_category_id" class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Category <span class="text-rose-400">*</span></label>
+                            <select
+                                name="category_id"
+                                id="modal_create_category_id"
+                                required
+                                class="w-full px-3.5 py-2.5 bg-gray-950 border border-gray-700/80 rounded-xl text-white text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all"
+                            >
+                                <option value="">Select Category</option>
+                                @foreach($categories ?? \App\Models\Category::all() as $cat)
+                                    <option value="{{ $cat->cat_id }}" {{ ($isCreateOld && old('category_id') == $cat->cat_id) ? 'selected' : '' }}>
+                                        {{ $cat->cat_name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <!-- Quantity -->
+                        <div>
+                            <label for="modal_create_qty" class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Stock Quantity <span class="text-rose-400">*</span></label>
+                            <input
+                                type="number"
+                                id="modal_create_qty"
+                                name="qty"
+                                value="{{ $isCreateOld ? old('qty') : '' }}"
+                                required
+                                min="0"
+                                class="w-full px-3.5 py-2.5 bg-gray-950 border border-gray-700/80 rounded-xl text-white text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all font-mono"
+                                placeholder="0"
+                            >
+                        </div>
+
+                        <!-- Price & Discount Container -->
+                        <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4 p-3.5 rounded-xl bg-gray-950/70 border border-gray-800">
+                            <div>
+                                <label for="modal_create_price" class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Price ($) <span class="text-rose-400">*</span></label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 text-sm">$</span>
+                                    <input
+                                        type="number"
+                                        id="modal_create_price"
+                                        name="price"
+                                        value="{{ $isCreateOld ? old('price') : '' }}"
+                                        required
+                                        min="0"
+                                        step="0.01"
+                                        class="w-full pl-7 pr-3 py-2 bg-gray-900 border border-gray-700/80 rounded-lg text-white text-sm focus:outline-none focus:border-emerald-500 font-mono"
+                                        placeholder="0.00"
+                                    >
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="modal_create_discount" class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Discount (%)</label>
+                                <div class="relative">
+                                    <input
+                                        type="number"
+                                        id="modal_create_discount"
+                                        name="discount"
+                                        value="{{ $isCreateOld ? old('discount', 0) : 0 }}"
+                                        min="0"
+                                        max="100"
+                                        step="1"
+                                        class="w-full pr-7 pl-3 py-2 bg-gray-900 border border-gray-700/80 rounded-lg text-white text-sm focus:outline-none focus:border-emerald-500 font-mono"
+                                        placeholder="0"
+                                    >
+                                    <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 text-sm">%</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Final Calculated Price</label>
+                                <div class="py-2 px-3 bg-gray-900/80 border border-gray-800 rounded-lg text-emerald-400 font-mono font-bold text-sm">
+                                    <span id="modal_create_final_price">$0.00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="md:col-span-2">
+                            <label for="modal_create_description" class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Description</label>
+                            <textarea
+                                id="modal_create_description"
+                                name="description"
+                                rows="3"
+                                class="w-full px-3.5 py-2.5 bg-gray-950 border border-gray-700/80 rounded-xl text-white text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all leading-relaxed"
+                                placeholder="Enter product description or specifications..."
+                            >{{ $isCreateOld ? old('description') : '' }}</textarea>
+                        </div>
+
+                        <!-- Image Section -->
+                        <div class="md:col-span-2">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Product Image (ណែនាំទំហំ 16:10 ឬ 1280×800px)</label>
+                                <button type="button" onclick="clearCreateModalImage()" class="text-[11px] text-rose-400 hover:text-rose-300 transition-colors">
+                                    Clear Image
+                                </button>
+                            </div>
+                            <div class="flex flex-col sm:flex-row gap-4 items-start bg-gray-950/60 p-3.5 rounded-xl border border-gray-800">
+                                <!-- Image Preview -->
+                                <div class="w-28 h-20 rounded-xl bg-gray-900 border border-gray-700/80 overflow-hidden flex items-center justify-center flex-shrink-0 p-1 shadow-inner">
+                                    <img id="modal_create_image_preview" src="{{ $createOldImageUrl ?: '/images/fallback.jpg' }}" alt="Preview" class="max-h-full max-w-full object-contain rounded-lg" onerror="this.src='/images/fallback.jpg'">
+                                </div>
+
+                                <!-- Upload options -->
+                                <div class="flex-1 space-y-2.5 w-full">
+                                    <div>
+                                        <label class="block text-[11px] text-gray-400 mb-1">Upload File (PNG, JPG, GIF max 2MB):</label>
+                                        <input
+                                            type="file"
+                                            id="modal_create_image_file"
+                                            name="image"
+                                            accept="image/*"
+                                            class="block w-full text-xs text-gray-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gray-800 file:text-emerald-400 hover:file:bg-gray-750 cursor-pointer"
+                                        >
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] text-gray-400 mb-1">Or Image URL:</label>
+                                        <input
+                                            type="url"
+                                            id="modal_create_image_url"
+                                            name="image_url"
+                                            value="{{ $createOldImageUrl }}"
+                                            placeholder="https://example.com/image.jpg"
+                                            class="w-full px-3 py-1.5 bg-gray-900 border border-gray-700/80 rounded-lg text-white text-xs focus:outline-none focus:border-emerald-500"
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="bg-gray-850 px-6 py-4 border-t border-gray-800 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeProductCreateModal()" class="px-4 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-750 text-gray-300 text-sm font-medium transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white text-sm font-semibold flex items-center gap-2 shadow-lg shadow-emerald-900/30 transition-all">
+                        <i class="fas fa-plus"></i>
+                        <span>Save Product</span>
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
 <!-- Product Edit Modal -->
 <div id="productEditModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
     <!-- Backdrop blur overlay -->
@@ -292,12 +517,113 @@
 
 <script>
 let currentModalProductData = null;
+const DEFAULT_PRODUCT_FALLBACK = '/images/fallback.jpg';
+
+function syncProductModalScrollLock() {
+    const modalIds = ['productDetailModal', 'productEditModal', 'productCreateModal'];
+    const hasOpenModal = modalIds.some(function(id) {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+    });
+    document.body.style.overflow = hasOpenModal ? 'hidden' : '';
+}
+
+function updateModalFinalPrice(prefix) {
+    const priceEl = document.getElementById('modal_' + prefix + '_price');
+    const discountEl = document.getElementById('modal_' + prefix + '_discount');
+    const finalEl = document.getElementById('modal_' + prefix + '_final_price');
+    if (!priceEl || !discountEl || !finalEl) return;
+
+    const price = parseFloat(priceEl.value) || 0;
+    const discount = parseFloat(discountEl.value) || 0;
+    const finalPrice = price * (1 - (discount / 100));
+    finalEl.textContent = '$' + finalPrice.toFixed(2);
+}
+
+function bindProductModalForm(prefix) {
+    const priceInput = document.getElementById('modal_' + prefix + '_price');
+    const discountInput = document.getElementById('modal_' + prefix + '_discount');
+    const fileInput = document.getElementById('modal_' + prefix + '_image_file');
+    const urlInput = document.getElementById('modal_' + prefix + '_image_url');
+    const previewImg = document.getElementById('modal_' + prefix + '_image_preview');
+
+    if (priceInput) priceInput.addEventListener('input', function() { updateModalFinalPrice(prefix); });
+    if (discountInput) discountInput.addEventListener('input', function() { updateModalFinalPrice(prefix); });
+
+    if (fileInput && previewImg) {
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                };
+                reader.readAsDataURL(this.files[0]);
+                if (urlInput) urlInput.value = '';
+            }
+        });
+    }
+
+    if (urlInput && previewImg) {
+        urlInput.addEventListener('input', function() {
+            previewImg.src = this.value.trim() || DEFAULT_PRODUCT_FALLBACK;
+            if (this.value.trim() && fileInput) {
+                fileInput.value = '';
+            }
+        });
+    }
+}
+
+function openProductCreateModal(preselectedCategoryId, skipReset) {
+    const modal = document.getElementById('productCreateModal');
+    const form = document.getElementById('productCreateForm');
+    if (!modal || !form) return;
+
+    closeProductDetailModal();
+    closeProductEditModal();
+
+    if (!skipReset) {
+        form.reset();
+        const discountInput = document.getElementById('modal_create_discount');
+        if (discountInput) discountInput.value = '0';
+        const previewImg = document.getElementById('modal_create_image_preview');
+        if (previewImg) previewImg.src = DEFAULT_PRODUCT_FALLBACK;
+    }
+
+    if (preselectedCategoryId) {
+        const catSelect = document.getElementById('modal_create_category_id');
+        if (catSelect) catSelect.value = String(preselectedCategoryId);
+    }
+
+    updateModalFinalPrice('create');
+    modal.classList.remove('hidden');
+    syncProductModalScrollLock();
+
+    const codeInput = document.getElementById('modal_create_pro_code');
+    if (codeInput) {
+        setTimeout(function() { codeInput.focus(); }, 60);
+    }
+}
+
+function closeProductCreateModal() {
+    const modal = document.getElementById('productCreateModal');
+    if (modal) modal.classList.add('hidden');
+    syncProductModalScrollLock();
+}
+
+function clearCreateModalImage() {
+    const fileInput = document.getElementById('modal_create_image_file');
+    const urlInput = document.getElementById('modal_create_image_url');
+    const previewImg = document.getElementById('modal_create_image_preview');
+    if (fileInput) fileInput.value = '';
+    if (urlInput) urlInput.value = '';
+    if (previewImg) previewImg.src = DEFAULT_PRODUCT_FALLBACK;
+}
 
 function openProductDetailModal(data) {
     currentModalProductData = data;
     document.getElementById('detail-pro-name').textContent = data.pro_name || 'Product Details';
     document.getElementById('detail-pro-code').textContent = data.pro_code || 'N/A';
-    document.getElementById('detail-pro-image').src = data.image_url || '/images/fallback.jpg';
+    document.getElementById('detail-pro-image').src = data.image_url || DEFAULT_PRODUCT_FALLBACK;
     document.getElementById('detail-category-badge').textContent = data.category_name || 'No Category';
     
     const price = Number(data.price || 0);
@@ -333,19 +659,19 @@ function openProductDetailModal(data) {
     document.getElementById('detail-updated-at').textContent = data.updated_at || 'N/A';
 
     document.getElementById('productDetailModal').classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
+    syncProductModalScrollLock();
 }
 
 function closeProductDetailModal() {
-    document.getElementById('productDetailModal').classList.add('hidden');
-    if (document.getElementById('productEditModal').classList.contains('hidden')) {
-        document.body.style.overflow = '';
-    }
+    const modal = document.getElementById('productDetailModal');
+    if (modal) modal.classList.add('hidden');
+    syncProductModalScrollLock();
 }
 
 function openProductEditModal(data) {
     currentModalProductData = data;
     closeProductDetailModal();
+    closeProductCreateModal();
 
     document.getElementById('productEditForm').action = data.update_url;
     document.getElementById('modal_edit_pro_code').value = data.pro_code || '';
@@ -355,57 +681,26 @@ function openProductEditModal(data) {
     document.getElementById('modal_edit_price').value = data.price !== undefined ? data.price : 0;
     document.getElementById('modal_edit_discount').value = data.discount !== undefined ? data.discount : 0;
     document.getElementById('modal_edit_description').value = data.description || '';
-    document.getElementById('modal_edit_image_preview').src = data.image_url || '/images/fallback.jpg';
+    document.getElementById('modal_edit_image_preview').src = data.image_url || DEFAULT_PRODUCT_FALLBACK;
     document.getElementById('modal_edit_image_file').value = '';
     document.getElementById('modal_edit_image_url').value = '';
 
-    recalculateModalFinalPrice();
+    updateModalFinalPrice('edit');
     document.getElementById('productEditModal').classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
+    syncProductModalScrollLock();
 }
 
 function closeProductEditModal() {
-    document.getElementById('productEditModal').classList.add('hidden');
-    document.body.style.overflow = '';
-}
-
-function recalculateModalFinalPrice() {
-    const price = parseFloat(document.getElementById('modal_edit_price').value) || 0;
-    const discount = parseFloat(document.getElementById('modal_edit_discount').value) || 0;
-    const finalPrice = price * (1 - (discount / 100));
-    document.getElementById('modal_edit_final_price').textContent = '$' + finalPrice.toFixed(2);
+    const modal = document.getElementById('productEditModal');
+    if (modal) modal.classList.add('hidden');
+    syncProductModalScrollLock();
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    const editPriceInput = document.getElementById('modal_edit_price');
-    const editDiscountInput = document.getElementById('modal_edit_discount');
-    const editFileInput = document.getElementById('modal_edit_image_file');
-    const editUrlInput = document.getElementById('modal_edit_image_url');
+    bindProductModalForm('edit');
+    bindProductModalForm('create');
+
     const toEditBtn = document.getElementById('detail-to-edit-btn');
-
-    if (editPriceInput) editPriceInput.addEventListener('input', recalculateModalFinalPrice);
-    if (editDiscountInput) editDiscountInput.addEventListener('input', recalculateModalFinalPrice);
-
-    if (editFileInput) {
-        editFileInput.addEventListener('change', function() {
-            if (this.files && this.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    document.getElementById('modal_edit_image_preview').src = e.target.result;
-                };
-                reader.readAsDataURL(this.files[0]);
-            }
-        });
-    }
-
-    if (editUrlInput) {
-        editUrlInput.addEventListener('input', function() {
-            if (this.value) {
-                document.getElementById('modal_edit_image_preview').src = this.value;
-            }
-        });
-    }
-
     if (toEditBtn) {
         toEditBtn.addEventListener('click', function() {
             if (currentModalProductData) {
@@ -414,11 +709,16 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    @if ($errors->any() && old('form_mode') === 'create')
+        openProductCreateModal('', true);
+    @endif
+
     // Close on Escape key
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
             closeProductDetailModal();
             closeProductEditModal();
+            closeProductCreateModal();
         }
     });
 });

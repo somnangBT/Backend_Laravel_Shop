@@ -203,12 +203,12 @@
                         </svg>
                     </a>
                 @endif
-                <a href="{{ route('products.create') }}" class="bg-cyan-600 hover:bg-cyan-700 text-white py-2 px-4 rounded-lg transition duration-300 flex items-center gap-2 shadow-lg shadow-cyan-900/20 font-medium text-sm flex-shrink-0">
+                <button type="button" onclick="openProductCreateModal()" class="bg-cyan-600 hover:bg-cyan-700 text-white py-2 px-4 rounded-lg transition duration-300 flex items-center gap-2 shadow-lg shadow-cyan-900/20 font-medium text-sm flex-shrink-0 cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
                     </svg>
                     Add Product
-                </a>
+                </button>
             </form>
         </div>
         

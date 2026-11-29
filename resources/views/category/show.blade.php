@@ -184,12 +184,12 @@
                             </svg>
                             <p class="text-lg">No products in this category</p>
                             <p class="text-sm text-gray-600 mt-1">Add products to this category to see them here</p>
-                            <a href="{{ route('products.create') }}" class="mt-4 bg-cyan-600 hover:bg-cyan-700 text-white font-medium py-2 px-4 rounded-lg flex items-center gap-2 transition-all duration-200">
+                            <button type="button" onclick="openProductCreateModal({{ $category->cat_id }})" class="mt-4 bg-cyan-600 hover:bg-cyan-700 text-white font-medium py-2 px-4 rounded-lg flex items-center gap-2 transition-all duration-200 cursor-pointer">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                     <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
                                 </svg>
                                 Add Product
-                            </a>
+                            </button>
                         </div>
                     </div>
                     @endif
@@ -225,12 +225,12 @@
                                 Delete Category
                             </button>
                         </form>
-                        <a href="{{ route('products.create') }}?category_id={{ $category->cat_id }}" class="w-full bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 font-medium py-2 px-4 rounded-lg flex items-center gap-2 transition-all duration-200">
+                        <button type="button" onclick="openProductCreateModal({{ $category->cat_id }})" class="w-full bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 font-medium py-2 px-4 rounded-lg flex items-center gap-2 transition-all duration-200 cursor-pointer">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                 <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
                             </svg>
                             Add Product to Category
-                        </a>
+                        </button>
                     </div>
                 </div>
 
@@ -306,4 +306,6 @@ table {
     transition-duration: 300ms;
 }
 </style>
+
+@include('products.partials.modals')
 @endsection

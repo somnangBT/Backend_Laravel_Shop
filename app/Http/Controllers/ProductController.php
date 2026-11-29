@@ -103,7 +103,11 @@ class ProductController extends Controller
 
         Product::create($validated);
 
-        return redirect()->route('products.index')->with('success', 'Product added successfully');
+        if (str_contains((string) url()->previous(), '/products/create')) {
+            return redirect()->route('products.index')->with('success', 'Product added successfully');
+        }
+
+        return redirect()->back()->with('success', 'Product added successfully');
     }
 
     public function show(Product $product)

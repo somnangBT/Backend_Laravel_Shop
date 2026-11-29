@@ -256,12 +256,12 @@
                                 Delete Category
                             </button>
                         </form>
-                        <a href="{{ route('products.create') }}?category_id={{ $category->cat_id }}" class="w-full bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 font-medium py-2 px-4 rounded-lg flex items-center gap-2 transition-all duration-200">
+                        <button type="button" onclick="openProductCreateModal({{ $category->cat_id }})" class="w-full bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 font-medium py-2 px-4 rounded-lg flex items-center gap-2 transition-all duration-200 cursor-pointer">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                 <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
                             </svg>
                             Add Product to Category
-                        </a>
+                        </button>
                     </div>
                 </div>
 
@@ -403,4 +403,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
+
+@include('products.partials.modals')
 @endsection
