@@ -58,7 +58,7 @@
                             <th class="py-3 px-4 text-left font-medium">Name</th>
                             <th class="py-3 px-4 text-left font-medium">Category</th>
                             <th class="py-3 px-4 text-left font-medium">Qty</th>
-                            <th class="py-3 px-4 text-left font-medium">Price</th>
+                            <th class="py-3 px-4 text-left font-medium">Price / Disc % (Quick Edit)</th>
                             <th class="py-3 px-4 text-left font-medium">Disc. Price</th>
                             <th class="py-3 px-4 text-left font-medium">Discount</th>
                             <th class="py-3 px-4 text-left font-medium">Actions</th>
@@ -100,7 +100,16 @@
                                         <span class="text-rose-400">0</span>
                                     @endif
                                 </td>
-                                <td class="py-3 px-4 text-gray-300">${{ number_format($product->price, 2) }}</td>
+                                <td class="py-3 px-4">
+                                    <form method="POST" action="{{ route('products.quick-price', $product->pro_id) }}" class="flex items-center gap-1.5">
+                                        @csrf
+                                        <span class="text-gray-400 text-sm">$</span>
+                                        <input type="number" step="0.01" min="0" name="price" value="{{ $product->price }}" required class="w-20 rounded-lg bg-gray-700/50 border border-gray-600/50 px-2 py-1 text-sm text-gray-200 focus:border-cyan-500 focus:outline-none">
+                                        <input type="number" step="0.01" min="0" max="100" name="discount" value="{{ $product->discount ?? 0 }}" title="Discount %" class="w-14 rounded-lg bg-gray-700/50 border border-gray-600/50 px-2 py-1 text-sm text-gray-200 focus:border-cyan-500 focus:outline-none">
+                                        <span class="text-gray-400 text-sm">%</span>
+                                        <button type="submit" class="rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold px-2.5 py-1.5 transition-all">Save</button>
+                                    </form>
+                                </td>
                                 <td class="py-3 px-4 text-gray-300">${{ number_format($product->discounted_price, 2) }}</td>
                                 <td class="py-3 px-4">
                                     @if($product->discount)

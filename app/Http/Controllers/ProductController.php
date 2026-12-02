@@ -160,6 +160,24 @@ class ProductController extends Controller
         return redirect()->route('products.index')->with('success', 'Product updated successfully.');
     }
 
+    public function quickPrice(Request $request, Product $product)
+    {
+        $validated = $request->validate([
+            'price' => ['required', 'numeric', 'min:0'],
+            'discount' => ['nullable', 'numeric', 'min:0', 'max:100'],
+        ]);
+
+        $discount = !empty($validated['discount']) ? (float) $validated['discount'] : 0;
+
+        $product->update([
+            'price' => $validated['price'],
+            'discount' => $discount,
+            'discounted_price' => $validated['price'] * (1 - $discount / 100),
+        ]);
+
+        return redirect()->route('products.index')->with('success', "Price updated for {$product->pro_name}.");
+    }
+
     public function destroy(Product $product)
     {
         $redirectTo = str_contains((string) url()->previous(), '/dashboard')

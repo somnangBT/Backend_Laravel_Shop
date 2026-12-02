@@ -70,6 +70,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::resource('categories', CategoryController::class);
 
     // Other Resource Routes
+    Route::post('/products/{product}/quick-price', [ProductController::class, 'quickPrice'])->name('products.quick-price');
     Route::resource('products', ProductController::class);
     Route::resource('employees', EmployeeController::class);
     Route::resource('clients', ClientController::class); // រៀបចំបញ្ចូលមកក្នុង Admin Group ឲ្យមានរបៀបរៀបរយ
