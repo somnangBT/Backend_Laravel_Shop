@@ -398,6 +398,48 @@
             color: #64748b !important;
         }
 
+        /* Accent text in Light Mode — pale 300/400 shades are unreadable on white,
+           so map them to their darker 600/700 equivalents */
+        html:not(.dark) .text-cyan-300 { color: #0e7490 !important; }
+        html:not(.dark) .text-cyan-400,
+        html:not(.dark) .text-cyan-500 { color: #0891b2 !important; }
+        html:not(.dark) .text-sky-300 { color: #0369a1 !important; }
+        html:not(.dark) .text-sky-400,
+        html:not(.dark) .text-sky-500 { color: #0284c7 !important; }
+        html:not(.dark) .text-blue-300 { color: #1d4ed8 !important; }
+        html:not(.dark) .text-blue-400,
+        html:not(.dark) .text-blue-500 { color: #2563eb !important; }
+        html:not(.dark) .text-teal-300 { color: #0f766e !important; }
+        html:not(.dark) .text-teal-400,
+        html:not(.dark) .text-teal-500 { color: #0d9488 !important; }
+        html:not(.dark) .text-emerald-300 { color: #047857 !important; }
+        html:not(.dark) .text-emerald-400,
+        html:not(.dark) .text-emerald-500 { color: #059669 !important; }
+        html:not(.dark) .text-green-300 { color: #15803d !important; }
+        html:not(.dark) .text-green-400,
+        html:not(.dark) .text-green-500 { color: #16a34a !important; }
+        html:not(.dark) .text-amber-300,
+        html:not(.dark) .text-amber-400 { color: #b45309 !important; }
+        html:not(.dark) .text-amber-500 { color: #92400e !important; }
+        html:not(.dark) .text-orange-300 { color: #c2410c !important; }
+        html:not(.dark) .text-orange-400,
+        html:not(.dark) .text-orange-500 { color: #ea580c !important; }
+        html:not(.dark) .text-red-300 { color: #b91c1c !important; }
+        html:not(.dark) .text-red-400,
+        html:not(.dark) .text-red-500 { color: #dc2626 !important; }
+        html:not(.dark) .text-rose-300 { color: #be123c !important; }
+        html:not(.dark) .text-rose-400,
+        html:not(.dark) .text-rose-500 { color: #e11d48 !important; }
+        html:not(.dark) .text-indigo-300 { color: #4338ca !important; }
+        html:not(.dark) .text-indigo-400,
+        html:not(.dark) .text-indigo-500 { color: #4f46e5 !important; }
+        html:not(.dark) .text-violet-300 { color: #6d28d9 !important; }
+        html:not(.dark) .text-violet-400,
+        html:not(.dark) .text-violet-500 { color: #7c3aed !important; }
+        html:not(.dark) .text-purple-300 { color: #7e22ce !important; }
+        html:not(.dark) .text-purple-400,
+        html:not(.dark) .text-purple-500 { color: #9333ea !important; }
+
         html:not(.dark) h1, 
         html:not(.dark) h2, 
         html:not(.dark) h3, 
