@@ -9,7 +9,7 @@
                 <h1 class="text-3xl font-bold text-white mb-2">Slide Heroes</h1>
                 <p class="text-gray-400">Manage your hero slides</p>
             </div>
-            <a href="{{ route('slide-heroes.create') }}" class="mt-4 md:mt-0 bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 px-5 rounded-lg flex items-center gap-2 transition-all duration-200 shadow-lg shadow-emerald-900/20">
+            <a href="{{ route('slide-heroes.create') }}" class="mt-4 md:mt-0 bg-cyan-600 hover:bg-cyan-700 text-white font-medium py-2.5 px-5 rounded-lg flex items-center gap-2 transition-all duration-200 shadow-lg shadow-cyan-900/20">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                     <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
                 </svg>
@@ -74,11 +74,15 @@
                                                         || preg_match('/(youtube\.com|youtu\.be|vimeo\.com|tiktok\.com|drive\.google\.com|facebook\.com\/.*videos|pinterest\.[a-z.]+\/pin\/|assets\.pinterest\.com\/ext\/embed|\/embed)/i', $resolvedSlideThumb);
                                                 @endphp
                                                 @if ($isThumbVideo)
+                                                    <div class="relative shrink-0">
                                                     <div class="h-14 w-14 rounded-lg border border-cyan-500/40 bg-cyan-950/60 flex flex-col items-center justify-center text-cyan-300 shadow-md" title="{{ $resolvedSlideThumb }}">
                                                         <span class="text-base leading-none">🎬</span>
                                                         <span class="text-[9px] font-semibold mt-0.5">VIDEO</span>
                                                     </div>
+                                                    <span class="absolute -top-1.5 -left-1.5 z-10 flex h-4 w-4 items-center justify-center rounded-full bg-cyan-600 text-[9px] font-bold text-white shadow">{{ $loop->iteration }}</span>
+                                                    </div>
                                                 @else
+                                                    <div class="relative shrink-0">
                                                     <img 
                                                         src="{{ $resolvedSlideThumb }}" 
                                                         alt="{{ $slide->main_title }} {{ $imageField }}"
@@ -86,6 +90,8 @@
                                                         loading="lazy" 
                                                         onerror="this.src='/images/fallback.jpg'"
                                                     >
+                                                    <span class="absolute -top-1.5 -left-1.5 z-10 flex h-4 w-4 items-center justify-center rounded-full bg-cyan-600 text-[9px] font-bold text-white shadow">{{ $loop->iteration }}</span>
+                                                    </div>
                                                 @endif
                                             @endif
                                         @endforeach

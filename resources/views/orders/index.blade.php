@@ -215,8 +215,9 @@
                             <td class="py-3 px-4 text-center whitespace-nowrap">
                                 <form action="{{ route('orders.update-status', $order->id) }}" method="POST" class="inline-block">
                                     @csrf
-                                    <select name="status" onchange="this.form.submit()" 
-                                            class="text-xs font-medium px-2.5 py-1 rounded-lg cursor-pointer focus:outline-none transition-colors border {{ 
+                                    <div class="relative inline-block">
+                                    <select name="status" onchange="this.form.submit()" title="Click to change status" 
+                                            class="text-xs font-medium pl-2.5 pr-7 py-1 rounded-lg cursor-pointer appearance-none focus:outline-none transition-colors border {{ 
                                                 $order->status === 'completed' ? 'bg-emerald-950 text-emerald-400 border-emerald-800' : 
                                                 ($order->status === 'delivering' ? 'bg-cyan-950 text-cyan-400 border-cyan-800' : 
                                                 ($order->status === 'preparing' ? 'bg-amber-950 text-amber-400 border-amber-800' : 
@@ -229,6 +230,8 @@
                                         <option value="completed" {{ $order->status === 'completed' ? 'selected' : '' }}>Completed</option>
                                         <option value="cancelled" {{ $order->status === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
                                     </select>
+                                    <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[9px] opacity-70">&#9660;</span>
+                                    </div>
                                 </form>
                             </td>
 

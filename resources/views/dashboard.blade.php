@@ -20,13 +20,7 @@
                         <h2 class="text-gray-400 font-medium mb-1">Total Products</h2>
                         <p class="text-4xl font-bold text-white mb-3">{{ $totalProducts }}</p>
                         <div class="flex items-center text-sm">
-                            <span class="text-emerald-400 flex items-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
-                                </svg>
-                                +5%
-                            </span>
-                            <span class="text-gray-500 ml-2">from last month</span>
+                            <span class="text-gray-400">Across {{ $categories->count() }} categories</span>
                         </div>
                     </div>
                     <div class="p-3 rounded-lg bg-cyan-600/10 border border-cyan-600/20">
@@ -47,13 +41,7 @@
                         <h2 class="text-gray-400 font-medium mb-1">Products in Stock</h2>
                         <p class="text-4xl font-bold text-white mb-3">{{ $productsInStock }}</p>
                         <div class="flex items-center text-sm">
-                            <span class="text-emerald-400 flex items-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
-                                </svg>
-                                +10%
-                            </span>
-                            <span class="text-gray-500 ml-2">from last month</span>
+                            <span class="text-gray-400">{{ $totalProducts - $productsInStock }} out of stock</span>
                         </div>
                     </div>
                     <div class="p-3 rounded-lg bg-emerald-600/10 border border-emerald-600/20">
@@ -74,13 +62,7 @@
                         <h2 class="text-gray-400 font-medium mb-1">Low Stock Products</h2>
                         <p class="text-4xl font-bold text-white mb-3">{{ $lowStockProducts }}</p>
                         <div class="flex items-center text-sm">
-                            <span class="text-rose-400 flex items-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                                </svg>
-                                -2%
-                            </span>
-                            <span class="text-gray-500 ml-2">from last month</span>
+                            <span class="text-gray-400">Qty at or below 10 — restock soon</span>
                         </div>
                     </div>
                     <div class="p-3 rounded-lg bg-amber-600/10 border border-amber-600/20">
@@ -105,7 +87,7 @@
             <!-- Calendar -->
             <div class="bg-gray-900/70 rounded-xl border border-gray-700/50 p-5 shadow-inner">
                 <div class="text-center">
-                    <p class="font-bold mb-4 text-gray-200">April 2025</p>
+                    <p id="calMonthTitle" class="font-bold mb-4 text-gray-200">{{ now('Asia/Phnom_Penh')->format('F Y') }}</p>
                     <div class="grid grid-cols-7 gap-1 text-xs">
                         <div class="font-medium text-gray-400 p-2">Sun</div>
                         <div class="font-medium text-gray-400 p-2">Mon</div>
@@ -115,46 +97,7 @@
                         <div class="font-medium text-gray-400 p-2">Fri</div>
                         <div class="font-medium text-gray-400 p-2">Sat</div>
                         
-                        <!-- Sample days (replace with dynamic calendar) -->
-                        <div class="p-2"></div>
-                        <div class="p-2"></div>
-                        <div class="p-2 text-gray-300">1</div>
-                        <div class="p-2 text-gray-300">2</div>
-                        <div class="p-2 text-gray-300">3</div>
-                        <div class="p-2 text-gray-300">4</div>
-                        <div class="p-2 text-gray-300">5</div>
-                        
-                        <div class="p-2 text-gray-300">6</div>
-                        <div class="p-2 text-gray-300">7</div>
-                        <div class="p-2 text-gray-300">8</div>
-                        <div class="p-2 text-gray-300">9</div>
-                        <div class="p-2 text-gray-300">10</div>
-                        <div class="p-2 text-gray-300">11</div>
-                        <div class="p-2 text-gray-300">12</div>
-                        
-                        <div class="p-2 text-gray-300">13</div>
-                        <div class="p-2 text-gray-300">14</div>
-                        <div class="p-2 text-gray-300">15</div>
-                        <div class="p-2 text-gray-300">16</div>
-                        <div class="p-2 text-gray-300">17</div>
-                        <div class="p-2 text-gray-300">18</div>
-                        <div class="p-2 text-gray-300">19</div>
-                        
-                        <div class="p-2 text-gray-300">20</div>
-                        <div class="p-2 text-gray-300">21</div>
-                        <div class="p-2 text-gray-300">22</div>
-                        <div class="p-2 text-gray-300">23</div>
-                        <div class="p-2 bg-cyan-600/20 rounded-full text-cyan-300 font-medium">24</div>
-                        <div class="p-2 text-gray-300">25</div>
-                        <div class="p-2 text-gray-300">26</div>
-                        
-                        <div class="p-2 text-gray-300">27</div>
-                        <div class="p-2 text-gray-300">28</div>
-                        <div class="p-2 text-gray-300">29</div>
-                        <div class="p-2 text-gray-300">30</div>
-                        <div class="p-2"></div>
-                        <div class="p-2"></div>
-                        <div class="p-2"></div>
+                        <div id="calDays" class="contents"></div>
                     </div>
                 </div>
             </div>
@@ -165,9 +108,9 @@
                     <p class="text-sm font-medium text-gray-400 mb-3">Current Time in Cambodia (ICT, UTC+7)</p>
                     <div class="relative">
                         <div class="absolute inset-0 bg-cyan-600/10 blur-xl rounded-full"></div>
-                        <p id="cambodiaTime" class="text-4xl font-bold text-white relative">11:54:00 AM</p>
+                        <p id="cambodiaTime" class="text-4xl font-bold text-white relative">{{ now('Asia/Phnom_Penh')->format('g:i:s A') }}</p>
                     </div>
-                    <p id="cambodiaDate" class="text-sm text-gray-400 mt-3">Thursday, April 24, 2025</p>
+                    <p id="cambodiaDate" class="text-sm text-gray-400 mt-3">{{ now('Asia/Phnom_Penh')->format('l, F j, Y') }}</p>
                 </div>
             </div>
         </div>
@@ -190,7 +133,7 @@
                         value="{{ request('product_search') }}" 
                         autocomplete="off"
                         placeholder="វាយស្វែងរកទំនិញ... (Auto Search)" 
-                        class="bg-gray-900/70 border border-gray-700/50 rounded-lg py-2 pl-10 pr-4 text-gray-300 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-transparent text-sm"
+                        class="w-72 max-w-full bg-gray-900/70 border border-gray-700/50 rounded-lg py-2 pl-10 pr-4 text-gray-300 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-transparent text-sm"
                     >
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -610,6 +553,32 @@
             document.getElementById('cambodiaDate').textContent = `${weekday}, ${month} ${day}, ${year}`;
         }
 
+        function renderCalendar() {
+            const ictNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Phnom_Penh' }));
+            const year = ictNow.getFullYear();
+            const month = ictNow.getMonth();
+            const today = ictNow.getDate();
+            const title = document.getElementById('calMonthTitle');
+            if (title) {
+                title.textContent = ictNow.toLocaleString('en-US', { month: 'long' }) + ' ' + year;
+            }
+            const container = document.getElementById('calDays');
+            if (!container) return;
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            let html = '';
+            for (let i = 0; i < firstDay; i++) {
+                html += '<div class="p-2"></div>';
+            }
+            for (let d = 1; d <= daysInMonth; d++) {
+                html += d === today
+                    ? '<div class="p-2 bg-cyan-600/20 rounded-full text-cyan-300 font-medium">' + d + '</div>'
+                    : '<div class="p-2 text-gray-300">' + d + '</div>';
+            }
+            container.innerHTML = html;
+        }
+
+        renderCalendar();
         updateCambodiaTime();
         setInterval(updateCambodiaTime, 1000);
     });
@@ -651,7 +620,7 @@
     }
     
     /* Calendar day hover effect */
-    .grid-cols-7 > div:not(:empty):not(.bg-cyan-600\/20):hover {
+    #calDays > div:not(:empty):not(.bg-cyan-600\/20):hover {
         background-color: rgba(8, 145, 178, 0.1);
         border-radius: 9999px;
         cursor: pointer;

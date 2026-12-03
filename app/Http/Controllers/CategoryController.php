@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -14,7 +15,9 @@ class CategoryController extends Controller
     public function index()
 {
     $categories = Category::withCount('products')->paginate(10);
-    return view('category.index', compact('categories'));
+    $totalProducts = Product::whereNotNull('category_id')->count();
+    $trashedCount = Category::onlyTrashed()->count();
+    return view('category.index', compact('categories', 'totalProducts', 'trashedCount'));
 }
 
     public function create()

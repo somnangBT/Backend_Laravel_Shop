@@ -1062,7 +1062,7 @@
                     <!-- Customer Order Requests & Payment Verification -->
                     <a href="{{ route('orders.index') }}" class="sidebar-menu-item flex items-center h-10 px-3 rounded-md text-sm font-medium {{ request()->is('orders*') ? 'bg-sidebar-accent text-sidebar-accent-foreground shadow-sm' : 'hover:bg-sidebar-border/50' }} transition-colors">
                         <i class="fas fa-shopping-bag w-5 h-5"></i>
-                        <span class="ml-3 sidebar-text">Order Requests & Payments</span>
+                        <span class="ml-3 sidebar-text">Orders & Payments</span>
                         <span id="sidebar-orders-badge" style="background:#ef4444; color:#ffffff;" class="hidden ml-auto px-1.5 py-0.5 text-[10px] font-bold rounded-full leading-none">0</span>
                     </a>
                 </div>
