@@ -549,8 +549,11 @@
             const year = cambodiaTime.getUTCFullYear();
             const weekday = cambodiaTime.toLocaleString('en-US', { weekday: 'long' });
 
-            document.getElementById('cambodiaTime').textContent = `${hours}:${minutes}:${seconds} ${ampm}`;
-            document.getElementById('cambodiaDate').textContent = `${weekday}, ${month} ${day}, ${year}`;
+            const timeEl = document.getElementById('cambodiaTime');
+            const dateEl = document.getElementById('cambodiaDate');
+            if (!timeEl || !dateEl) { clearInterval(window.__khClockTimer); return; }
+            timeEl.textContent = `${hours}:${minutes}:${seconds} ${ampm}`;
+            dateEl.textContent = `${weekday}, ${month} ${day}, ${year}`;
         }
 
         function renderCalendar() {
@@ -580,7 +583,8 @@
 
         renderCalendar();
         updateCambodiaTime();
-        setInterval(updateCambodiaTime, 1000);
+        if (window.__khClockTimer) clearInterval(window.__khClockTimer);
+        window.__khClockTimer = setInterval(updateCambodiaTime, 1000);
     });
 </script>
 

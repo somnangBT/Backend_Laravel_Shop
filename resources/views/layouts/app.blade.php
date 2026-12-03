@@ -953,6 +953,21 @@
             border: 1px solid transparent !important;
         }
     </style>
+
+    <!-- Turbo Drive: swap page content without a full reload so admin navigation feels instant -->
+    <script src="https://cdn.jsdelivr.net/npm/@hotwired/turbo@8/dist/turbo.es2017-umd.js"></script>
+    <script>
+        // Admin page scripts initialise on DOMContentLoaded, but Turbo replaces the
+        // body without re-firing it. Re-dispatch it after each Turbo render, skipping
+        // the first turbo:load which follows the real DOMContentLoaded on a full load.
+        (function() {
+            var turboBooted = false;
+            document.addEventListener('turbo:load', function() {
+                if (!turboBooted) { turboBooted = true; return; }
+                document.dispatchEvent(new Event('DOMContentLoaded', { bubbles: true }));
+            });
+        })();
+    </script>
 </head>
 
 <body class="bg-gray-950 text-gray-100 font-sans">

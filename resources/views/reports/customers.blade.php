@@ -28,14 +28,14 @@
             <!-- Export Buttons -->
             <div class="flex items-center gap-3 flex-wrap">
                 <!-- Excel (.xls) Export Button -->
-                <a href="{{ route('reports.customers.export', array_merge(request()->all(), ['format' => 'excel'])) }}" 
+                <a href="{{ route('reports.customers.export', array_merge(request()->all(), ['format' => 'excel'])) }}" data-turbo="false" 
                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-900/30 transition-all duration-200 active:scale-95">
                     <i class="fas fa-file-excel text-base"></i>
                     <span>Export to Excel</span>
                 </a>
 
                 <!-- CSV (.csv) Export Button -->
-                <a href="{{ route('reports.customers.export', array_merge(request()->all(), ['format' => 'csv'])) }}" 
+                <a href="{{ route('reports.customers.export', array_merge(request()->all(), ['format' => 'csv'])) }}" data-turbo="false" 
                    class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl font-medium text-sm text-gray-300 bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-gray-600 transition-all duration-200">
                     <i class="fas fa-file-csv text-base text-gray-400"></i>
                     <span>CSV</span>
