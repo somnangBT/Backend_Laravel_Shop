@@ -516,6 +516,7 @@
 </div>
 
 <script>
+(function() {
 let currentModalProductData = null;
 const DEFAULT_PRODUCT_FALLBACK = '/images/fallback.jpg';
 
@@ -722,4 +723,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
+Object.assign(window, { syncProductModalScrollLock, updateModalFinalPrice, bindProductModalForm, openProductCreateModal, closeProductCreateModal, clearCreateModalImage, openProductDetailModal, closeProductDetailModal, openProductEditModal, closeProductEditModal });
+})();
 </script>

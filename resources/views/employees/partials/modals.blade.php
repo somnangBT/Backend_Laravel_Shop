@@ -137,6 +137,7 @@
 </div>
 
 <script>
+(function() {
 let currentEmployeeModalData = null;
 
 function openEmployeeDetailModal(data) {
@@ -203,4 +204,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
+Object.assign(window, { openEmployeeDetailModal, closeEmployeeDetailModal, openEmployeeEditModal, closeEmployeeEditModal });
+})();
 </script>

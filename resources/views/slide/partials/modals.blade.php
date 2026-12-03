@@ -161,6 +161,7 @@
 </div>
 
 <script>
+(function() {
 let currentSlideModalData = null;
 
 function toggleSlideImageInput(field, mode) {
@@ -303,4 +304,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
+Object.assign(window, { toggleSlideImageInput, isSlideVideoMedia, updateSlidePreviewBox, previewSlideFile, openSlideDetailModal, closeSlideDetailModal, openSlideEditModal, closeSlideEditModal });
+})();
 </script>

@@ -108,6 +108,7 @@
 </div>
 
 <script>
+(function() {
 let currentReportModalData = null;
 
 function openReportDetailModal(data) {
@@ -160,4 +161,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
+Object.assign(window, { openReportDetailModal, closeReportDetailModal, openReportEditModal, closeReportEditModal });
+})();
 </script>

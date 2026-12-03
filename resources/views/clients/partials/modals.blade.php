@@ -129,6 +129,7 @@
 </div>
 
 <script>
+(function() {
 let currentClientModalData = null;
 
 function openClientDetailModal(data) {
@@ -187,4 +188,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
+Object.assign(window, { openClientDetailModal, closeClientDetailModal, openClientEditModal, closeClientEditModal });
+})();
 </script>

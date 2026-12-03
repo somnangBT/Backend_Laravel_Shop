@@ -136,6 +136,7 @@
 </div>
 
 <script>
+(function() {
 let currentProjectModalData = null;
 
 function openProjectDetailModal(data) {
@@ -201,4 +202,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
+Object.assign(window, { openProjectDetailModal, closeProjectDetailModal, openProjectEditModal, closeProjectEditModal });
+})();
 </script>

@@ -113,6 +113,7 @@
 </div>
 
 <script>
+(function() {
 let currentCategoryData = null;
 
 function openCategoryDetailModal(data) {
@@ -167,4 +168,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
+Object.assign(window, { openCategoryDetailModal, closeCategoryDetailModal, openCategoryEditModal, closeCategoryEditModal });
+})();
 </script>

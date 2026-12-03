@@ -1273,6 +1273,9 @@
     </div>
 
     <script>
+        // Wrapped in an IIFE: Turbo re-runs body scripts on every navigation, and
+        // top-level const/let declarations would collide and kill the whole script.
+        (function() {
         // Populate and handle the Quick Theme Dropdown in Navbar
         (function() {
             const dropdownBtn = document.getElementById('navbar-theme-btn');
@@ -1982,6 +1985,10 @@
                     }
                 });
             });
+        })();
+
+        // Inline onclick handlers in the toast markup call this by name
+        window.dismissAdminToast = dismissAdminToast;
         })();
     </script>
 </body>
