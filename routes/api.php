@@ -44,6 +44,8 @@ Route::get('/slide-heroes', [SlideHeroController::class, 'indexApi']);
 // Order Creation + Bakong Real-Time Check & Telegram Bot Webhook
 Route::post('/orders', [OrderController::class, 'store']);
 Route::post('/bakong/check-payment', [OrderController::class, 'checkBakongPayment']);
+Route::post('/bakong/register-pending', [OrderController::class, 'registerPendingKhqr'])->middleware('throttle:30,1');
+Route::match(['get', 'post'], '/bakong/cron-check', [OrderController::class, 'cronCheckPendingKhqr']);
 Route::post('/telegram/webhook', [OrderController::class, 'telegramWebhook']);
 
 

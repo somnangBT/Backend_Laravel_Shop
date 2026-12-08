@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\PendingKhqrPayment;
 use App\Models\Product;
+use App\Models\User;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -282,6 +285,255 @@ class OrderController extends Controller
                 ? '✅ បានផ្ទៀងផ្ទាត់ការបង់ប្រាក់តាម Bakong ជោគជ័យ!'
                 : ($result['message'] ?? 'កំពុងរង់ចាំការបង់ប្រាក់...'),
         ]);
+    }
+
+    /**
+     * API: Register a Bakong KHQR the moment it is shown at checkout.
+     *
+     * The checkout page calls this as soon as a dynamic KHQR is generated so
+     * the server knows the MD5 + order payload even if the customer closes
+     * the browser tab right after paying. The cron checker below then
+     * confirms the payment server-side (PayWay-callback style) and creates
+     * the real order through the normal store() path.
+     */
+    public function registerPendingKhqr(Request $request)
+    {
+        $request->validate([
+            'khqr_md5' => ['required', 'string', 'regex:/^[a-fA-F0-9]{32}$/'],
+            'items' => 'required|array|min:1',
+            'items.*.product_id' => 'required|exists:products,pro_id',
+            'items.*.quantity' => 'required|integer|min:1|max:500',
+            'phone' => 'required|string|min:7|max:30',
+            'shipping_address' => 'required|string|min:3|max:500',
+            'customer_name' => 'nullable|string|max:255',
+            'name' => 'nullable|string|max:255',
+            'email' => 'nullable|string|max:255',
+            'address' => 'nullable|string|max:500',
+            'notes' => 'nullable|string|max:1000',
+            'promo_code' => 'nullable|string|max:50',
+            'tax' => 'nullable|numeric|min:0|max:500',
+            'shipping' => 'nullable|numeric|min:0|max:500',
+        ]);
+
+        $this->ensurePendingKhqrTable();
+
+        $md5 = strtolower(trim((string) $request->input('khqr_md5')));
+
+        // An order already exists for this QR (normal browser flow won the race)
+        if (Order::where('khqr_md5', $md5)->where('status', '!=', 'cancelled')->exists()) {
+            return response()->json(['success' => true, 'already_ordered' => true]);
+        }
+
+        // Server-side verified totals, exactly like a real order placement
+        $pricing = $this->computeVerifiedOrderTotals(
+            $request->items,
+            (float) $request->input('tax', 0),
+            (float) $request->input('shipping', 0),
+            $request->input('promo_code')
+        );
+        if (isset($pricing['error'])) {
+            return response()->json(['success' => false, 'message' => $pricing['error']], 422);
+        }
+
+        $user = Auth::guard('sanctum')->user() ?? Auth::user();
+
+        $payload = $request->only([
+            'items', 'customer_name', 'name', 'email', 'phone',
+            'shipping_address', 'address', 'notes', 'promo_code', 'tax', 'shipping',
+        ]);
+
+        $record = PendingKhqrPayment::firstOrCreate(
+            ['md5' => $md5],
+            [
+                'user_id' => $user ? $user->id : null,
+                'payload' => $payload,
+                'expected_total' => $pricing['total'],
+                'status' => 'pending',
+            ]
+        );
+
+        return response()->json([
+            'success' => true,
+            'registered' => $record->wasRecentlyCreated,
+        ]);
+    }
+
+    /**
+     * Cron endpoint (called every minute by an external scheduler):
+     * confirms pending Bakong KHQR payments server-side and creates the
+     * orders for customers who already closed their browser.
+     *
+     * Protected by the BAKONG_CRON_KEY secret (X-Cron-Key header or ?key=).
+     */
+    public function cronCheckPendingKhqr(Request $request)
+    {
+        $expectedKey = (string) (config('services.bakong.cron_key') ?: env('BAKONG_CRON_KEY', ''));
+        $givenKey = (string) ($request->header('X-Cron-Key') ?? $request->query('key', ''));
+        if ($expectedKey === '' || !hash_equals($expectedKey, $givenKey)) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 401);
+        }
+
+        $this->ensurePendingKhqrTable();
+
+        $summary = [
+            'checked' => 0,
+            'orders_created' => 0,
+            'already_ordered' => 0,
+            'still_pending' => 0,
+            'failed' => 0,
+            'expired' => 0,
+        ];
+
+        // QR codes live 14 minutes on the checkout page; after 24h a pending
+        // record is treated as abandoned and no longer polled.
+        $summary['expired'] = PendingKhqrPayment::where('status', 'pending')
+            ->where('created_at', '<', now()->subHours(24))
+            ->update(['status' => 'expired']);
+
+        // Newest first, bounded per run so one cron hit stays fast even if
+        // many QRs were abandoned.
+        $records = PendingKhqrPayment::where('status', 'pending')
+            ->where(function ($q) {
+                $q->whereNull('last_checked_at')
+                    ->orWhere('last_checked_at', '<=', now()->subSeconds(50));
+            })
+            ->orderByDesc('created_at')
+            ->limit(20)
+            ->get();
+
+        foreach ($records as $record) {
+            $summary['checked']++;
+            $record->forceFill([
+                'last_checked_at' => now(),
+                'attempts' => (int) $record->attempts + 1,
+            ])->save();
+
+            // The customer stayed on the page and the normal flow already
+            // created the order — just close this record out.
+            $existing = Order::where('khqr_md5', $record->md5)
+                ->where('status', '!=', 'cancelled')
+                ->first();
+            if ($existing) {
+                $record->update([
+                    'status' => 'completed',
+                    'order_id' => $existing->id,
+                    'bakong_ref' => $existing->bakong_ref,
+                ]);
+                $summary['already_ordered']++;
+                continue;
+            }
+
+            $check = $this->checkBakongMd5($record->md5);
+            if (!$check['paid']) {
+                $summary['still_pending']++;
+                continue;
+            }
+
+            if (!$this->bakongPaymentMatchesOrder($check, (float) $record->expected_total)) {
+                $record->update([
+                    'status' => 'failed',
+                    'bakong_ref' => $check['ref'],
+                    'fail_reason' => 'Paid amount does not match expected total $' . $record->expected_total,
+                ]);
+                Log::warning('Bakong cron: paid amount mismatch', [
+                    'md5' => $record->md5,
+                    'expected_total' => $record->expected_total,
+                    'paid_amount' => $check['amount'],
+                    'paid_currency' => $check['currency'],
+                ]);
+                $summary['failed']++;
+                continue;
+            }
+
+            // Paid in full: create the order through the exact same code path
+            // as a browser checkout (stock, replay guards, Telegram message).
+            $payload = is_array($record->payload) ? $record->payload : [];
+            $internal = Request::create('/api/orders', 'POST', array_merge($payload, [
+                'payment_method' => 'khqr',
+                'khqr_md5' => $record->md5,
+            ]));
+            $internal->headers->set('Accept', 'application/json');
+
+            $guard = Auth::guard('sanctum');
+            try {
+                if ($record->user_id && ($pendingUser = User::find($record->user_id))) {
+                    $guard->setUser($pendingUser);
+                    Auth::setUser($pendingUser);
+                }
+
+                $response = $this->store($internal);
+                $data = method_exists($response, 'getData') ? $response->getData(true) : null;
+
+                if (is_array($data) && !empty($data['success']) && !empty($data['order_id'])) {
+                    $record->update([
+                        'status' => 'completed',
+                        'order_id' => $data['order_id'],
+                        'bakong_ref' => $data['bakong_ref'] ?? $check['ref'],
+                    ]);
+                    $summary['orders_created']++;
+                } else {
+                    // Maybe a race: the browser flow created it just now.
+                    $raced = Order::where('khqr_md5', $record->md5)
+                        ->where('status', '!=', 'cancelled')
+                        ->first();
+                    if ($raced) {
+                        $record->update([
+                            'status' => 'completed',
+                            'order_id' => $raced->id,
+                            'bakong_ref' => $raced->bakong_ref,
+                        ]);
+                        $summary['already_ordered']++;
+                    } else {
+                        $record->update([
+                            'status' => 'failed',
+                            'bakong_ref' => $check['ref'],
+                            'fail_reason' => is_array($data) ? ($data['message'] ?? 'Order creation failed') : 'Order creation failed',
+                        ]);
+                        $summary['failed']++;
+                    }
+                }
+            } catch (\Exception $e) {
+                $record->update([
+                    'status' => 'failed',
+                    'bakong_ref' => $check['ref'],
+                    'fail_reason' => $e->getMessage(),
+                ]);
+                Log::error('Bakong cron order creation failed: ' . $e->getMessage(), ['md5' => $record->md5]);
+                $summary['failed']++;
+            } finally {
+                try { $guard->forgetUser(); } catch (\Throwable $ignored) {}
+                try { Auth::forgetUser(); } catch (\Throwable $ignored) {}
+            }
+        }
+
+        return response()->json(['success' => true] + $summary);
+    }
+
+    /**
+     * The production database is managed through Vercel env vars, so running
+     * migrations against it is not always possible. Create the pending
+     * payments table lazily (mirrors the migration) when it is missing.
+     */
+    private function ensurePendingKhqrTable(): void
+    {
+        if (Schema::hasTable('pending_khqr_payments')) {
+            return;
+        }
+
+        Schema::create('pending_khqr_payments', function (Blueprint $table) {
+            $table->id();
+            $table->string('md5', 32)->unique();
+            $table->unsignedBigInteger('user_id')->nullable()->index();
+            $table->longText('payload');
+            $table->decimal('expected_total', 12, 2);
+            $table->string('status', 20)->default('pending')->index();
+            $table->unsignedBigInteger('order_id')->nullable();
+            $table->string('bakong_ref')->nullable();
+            $table->text('fail_reason')->nullable();
+            $table->unsignedInteger('attempts')->default(0);
+            $table->timestamp('last_checked_at')->nullable();
+            $table->timestamps();
+        });
     }
 
     /**

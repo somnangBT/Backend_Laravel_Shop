@@ -46,6 +46,7 @@ return [
         'account_id' => env('BAKONG_ACCOUNT_ID', 'somnang_yorn@bkrt'),
         'merchant_name' => env('BAKONG_MERCHANT_NAME', 'SOMNANG YORN'),
         'aba_account' => env('ABA_ACCOUNT_NUMBER', '007842694'),
+        'cron_key' => env('BAKONG_CRON_KEY'),
     ],
 
     'sms' => [
